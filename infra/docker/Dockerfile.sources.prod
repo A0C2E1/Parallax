@@ -1,0 +1,40 @@
+# =============================================================================
+# Orbital SIGINT — Production Sweep Runner (Source Ingestion)
+# Multi-arch: linux/arm64 (Pi 5), linux/amd64 (ThinkStation)
+# =============================================================================
+
+# ---- Build stage ----
+FROM python:3.11-slim-bookworm AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential libpq-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY pyproject.toml .
+RUN pip install --no-cache-dir --prefix=/install ".[sources,orbital]"
+
+# ---- Runtime stage ----
+FROM python:3.11-slim-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /install /usr/local
+
+WORKDIR /app
+
+COPY services/sources/ services/sources/
+COPY services/shared/ services/shared/
+COPY services/db/ services/db/
+COPY services/rules_engine/ services/rules_engine/
+COPY services/correlation/ services/correlation/
+COPY services/normalization/ services/normalization/
+COPY services/inference/ services/inference/
+COPY services/replay/ services/replay/
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app
+
+CMD ["python", "-m", "services.sources.runner"]

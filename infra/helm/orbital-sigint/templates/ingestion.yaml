@@ -1,0 +1,78 @@
+# =============================================================================
+# Ingestion Service (Rust) — Deployment + Service
+# Pinned to nexus-master (10.0.20.3)
+# Uses hostNetwork so ESP32/Flipper sensors can push UDP directly by node IP
+# =============================================================================
+
+# --- Service (for internal discovery — actual traffic uses hostNetwork) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingestion
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+    component: ingestion
+spec:
+  selector:
+    app: ingestion
+  ports:
+    - port: {{ .Values.ingestion.udpPort }}
+      targetPort: {{ .Values.ingestion.udpPort }}
+      protocol: UDP
+      name: udp-sensor
+    - port: {{ .Values.ingestion.controlPort }}
+      targetPort: {{ .Values.ingestion.controlPort }}
+      protocol: TCP
+      name: tcp-control
+
+---
+# --- Deployment ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ingestion
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+    component: ingestion
+spec:
+  replicas: {{ .Values.ingestion.replicas }}
+  selector:
+    matchLabels:
+      app: ingestion
+  template:
+    metadata:
+      labels:
+        app: ingestion
+        {{- include "orbital.labels" . | nindent 8 }}
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      nodeSelector:
+        kubernetes.io/hostname: {{ .Values.ingestion.nodeSelector }}
+      containers:
+        - name: ingestion
+          image: {{ .Values.imageRegistry }}/ingestion:{{ .Values.imageTag }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.ingestion.udpPort }}
+              protocol: UDP
+              hostPort: {{ .Values.ingestion.udpPort }}
+            - containerPort: {{ .Values.ingestion.controlPort }}
+              protocol: TCP
+              hostPort: {{ .Values.ingestion.controlPort }}
+          env:
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: orbital-secrets
+                  key: REDIS_URL
+            {{- range $key, $val := .Values.ingestion.env }}
+            {{- if ne $key "REDIS_URL" }}
+            - name: {{ $key }}
+              value: {{ $val | quote }}
+            {{- end }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.ingestion.resources | nindent 12 }}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: orbital-sigint
+description: Distributed Multi-Source Anomaly Detection & Event Correlation Platform
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

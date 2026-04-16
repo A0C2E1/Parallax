@@ -1,0 +1,77 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orbital-sigint"
+version = "0.1.0"
+description = "Distributed multi-source anomaly detection and event correlation platform"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "sqlalchemy[asyncio]",
+    "asyncpg",
+    "alembic",
+    "geoalchemy2",
+    "redis",
+    "httpx",
+    "pydantic>=2.0",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch",
+    "scikit-learn",
+    "numpy",
+    "scipy",
+    "onnxruntime",
+    "onnx",
+    "skl2onnx",
+    "joblib",
+]
+orbital = [
+    "sgp4",
+    "skyfield",
+    "astropy",
+]
+sources = [
+    "aiohttp",
+    "websockets",
+    "pyserial",
+]
+correlation = [
+    "hdbscan",
+    "networkx",
+]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    "black",
+    "mkdocs",
+    "mkdocs-material",
+    "pymdown-extensions",
+]
+
+[tool.setuptools.packages.find]
+where = ["services"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "integration: tests that make real network API calls",
+    "e2e: end-to-end tests requiring full PostgreSQL + Redis stack",
+    "stress: sustained load and concurrency stress tests",
+]

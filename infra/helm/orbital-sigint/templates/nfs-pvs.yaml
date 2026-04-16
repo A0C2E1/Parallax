@@ -1,0 +1,113 @@
+# =============================================================================
+# NFS Persistent Volumes and Claims — shared storage on nexus-storage
+# =============================================================================
+
+# --- Raw IQ / sensor data archive (ReadWriteMany) ---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-raw-pv
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+    type: nfs-raw
+spec:
+  capacity:
+    storage: {{ .Values.nfs.rawSize }}
+  accessModes: [ReadWriteMany]
+  storageClassName: nfs
+  nfs:
+    server: {{ .Values.nfs.server }}
+    path: {{ .Values.nfs.rawPath }}
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - intr
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nfs-raw-pvc
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: nfs
+  resources:
+    requests:
+      storage: {{ .Values.nfs.rawSize }}
+  volumeName: nfs-raw-pv
+
+---
+# --- ML models directory (ReadWriteMany — inference reads, training writes) ---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-models-pv
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+    type: nfs-models
+spec:
+  capacity:
+    storage: {{ .Values.nfs.modelsSize }}
+  accessModes: [ReadWriteMany]
+  storageClassName: nfs
+  nfs:
+    server: {{ .Values.nfs.server }}
+    path: {{ .Values.nfs.modelsPath }}
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - intr
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nfs-models-pvc
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: nfs
+  resources:
+    requests:
+      storage: {{ .Values.nfs.modelsSize }}
+  volumeName: nfs-models-pv
+
+---
+# --- Replay / evaluation data (ReadWriteMany) ---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-replay-pv
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+    type: nfs-replay
+spec:
+  capacity:
+    storage: {{ .Values.nfs.replaySize }}
+  accessModes: [ReadWriteMany]
+  storageClassName: nfs
+  nfs:
+    server: {{ .Values.nfs.server }}
+    path: {{ .Values.nfs.replayPath }}
+  mountOptions:
+    - nfsvers=4.1
+    - hard
+    - intr
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nfs-replay-pvc
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: nfs
+  resources:
+    requests:
+      storage: {{ .Values.nfs.replaySize }}
+  volumeName: nfs-replay-pv

@@ -1,0 +1,244 @@
+/* =========================================================================
+ * Timeline panel styles
+ * ======================================================================= */
+
+/* --------------------------------------------------------------------------
+ * Panel container
+ * ----------------------------------------------------------------------- */
+.timeline-panel {
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.timeline-panel--collapsed {
+  max-height: 32px;
+}
+
+.timeline-panel__header-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.timeline-panel__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  flex: 1;
+  text-align: left;
+}
+
+.timeline-panel__toggle:hover {
+  color: var(--text-primary);
+}
+
+.timeline-panel__recurrence-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  margin-right: 8px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.timeline-panel__recurrence-toggle:hover {
+  color: #a855f7;
+  border-color: var(--border);
+}
+
+.timeline-panel__recurrence-toggle--active {
+  color: #a855f7;
+  border-color: rgba(168, 85, 247, 0.3);
+  background: rgba(168, 85, 247, 0.06);
+}
+
+.timeline-panel__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.timeline-panel__chart {
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * Timeline SVG container
+ * ----------------------------------------------------------------------- */
+.timeline-view {
+  width: 100%;
+  height: 100%;
+}
+
+.timeline-view svg {
+  display: block;
+}
+
+/* D3 brush styling */
+.timeline-view .brush .selection {
+  fill: rgba(59, 130, 246, 0.15);
+  stroke: rgba(59, 130, 246, 0.4);
+}
+
+.timeline-view .brush .handle {
+  fill: var(--accent-blue);
+}
+
+/* --------------------------------------------------------------------------
+ * Replay controls
+ * ----------------------------------------------------------------------- */
+.replay-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 12px;
+  height: 36px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.replay-controls__transport {
+  display: flex;
+  gap: 4px;
+}
+
+.replay-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 28px;
+  height: 24px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.replay-btn:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-primary);
+}
+
+.replay-btn--active {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: #fff;
+}
+
+.replay-btn--live {
+  width: auto;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin-left: auto;
+}
+
+.replay-btn--live-active {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+}
+
+/* Speed buttons */
+.replay-controls__speed {
+  display: flex;
+  gap: 2px;
+}
+
+.speed-btn {
+  padding: 2px 7px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+
+.speed-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.speed-btn--active {
+  color: var(--accent-blue);
+  border-color: var(--accent-blue);
+  background: rgba(59, 130, 246, 0.1);
+}
+
+/* Time display */
+.replay-controls__time {
+  flex-shrink: 0;
+}
+
+.replay-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.03em;
+}
+
+.replay-time__sep {
+  color: var(--text-muted);
+}
+
+.replay-time__z {
+  color: var(--accent-cyan);
+  font-size: 10px;
+  margin-left: 1px;
+}
+
+/* Progress bar */
+.replay-controls__progress {
+  flex: 1;
+  min-width: 60px;
+}
+
+.replay-progress-track {
+  height: 4px;
+  background: var(--bg-primary);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.replay-progress-fill {
+  height: 100%;
+  background: var(--accent-blue);
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}

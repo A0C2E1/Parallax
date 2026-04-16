@@ -1,0 +1,51 @@
+# =============================================================================
+# Orbital SIGINT — Production Inference Service
+# Multi-arch: linux/arm64 (Pi 5 + Hailo-8L), linux/amd64 (ThinkStation)
+#
+# Uses CPU-only ML libraries. On ARM64, ONNX Runtime provides efficient
+# inference. For Hailo acceleration, mount the HailoRT libraries at runtime.
+# =============================================================================
+
+# ---- Build stage ----
+FROM python:3.11-slim-bookworm AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY pyproject.toml .
+# Install ML deps — CPU-only for ARM64 compatibility
+RUN pip install --no-cache-dir --prefix=/install \
+    fastapi uvicorn[standard] numpy scikit-learn joblib onnxruntime \
+    pydantic python-dotenv httpx
+
+# ---- Runtime stage ----
+FROM python:3.11-slim-bookworm
+
+# libgomp1 required by scikit-learn and onnxruntime for OpenMP
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /install /usr/local
+
+WORKDIR /app
+
+COPY services/inference/ services/inference/
+COPY services/shared/ services/shared/
+COPY services/normalization/ services/normalization/
+
+# Models directory — mount or bake in via CI
+RUN mkdir -p /app/models
+VOLUME /app/models
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app
+ENV MODELS_DIR=/app/models
+EXPOSE 8501
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/health')"
+
+CMD ["python", "-m", "services.inference.server"]

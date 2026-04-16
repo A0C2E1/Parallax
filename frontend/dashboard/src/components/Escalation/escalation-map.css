@@ -1,0 +1,74 @@
+/* =========================================================================
+ * EscalationMap — map overlay for regional escalation status
+ * ======================================================================= */
+
+.escalation-map-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.escalation-region {
+  position: absolute;
+  border: 1px solid;
+  border-radius: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.escalation-region:hover {
+  opacity: 0.85 !important;
+  z-index: 31;
+}
+
+.escalation-region__label {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 90%;
+  pointer-events: none;
+}
+
+/* Escalating: red, pulsing */
+.escalation-region--escalating {
+  animation: escalation-pulse 2s ease-in-out infinite;
+}
+
+@keyframes escalation-pulse {
+  0%, 100% { opacity: var(--base-opacity, 0.4); }
+  50%      { opacity: calc(var(--base-opacity, 0.4) + 0.25); }
+}
+
+/* New hotspot: amber, solid */
+.escalation-region--hotspot {
+  /* Solid — no animation */
+}
+
+/* De-escalating: blue, fading */
+.escalation-region--deescalating {
+  animation: escalation-fade 3s ease-in-out infinite;
+}
+
+@keyframes escalation-fade {
+  0%, 100% { opacity: var(--base-opacity, 0.35); }
+  50%      { opacity: calc(var(--base-opacity, 0.35) - 0.12); }
+}
+
+/* Cooling: gray, solid */
+.escalation-region--cooling {
+  /* Solid — no animation */
+}

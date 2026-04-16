@@ -1,0 +1,49 @@
+# =============================================================================
+# Sources / Sweep Runner — Deployment (background worker, no Service)
+# Pinned to nexus-admin (10.0.20.5) — only node with internet access
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sources
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+    component: sources
+spec:
+  replicas: {{ .Values.sources.replicas }}
+  selector:
+    matchLabels:
+      app: sources
+  template:
+    metadata:
+      labels:
+        app: sources
+        {{- include "orbital.labels" . | nindent 8 }}
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: {{ .Values.sources.nodeSelector }}
+      containers:
+        - name: sources
+          image: {{ .Values.imageRegistry }}/sources:{{ .Values.imageTag }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          envFrom:
+            - secretRef:
+                name: orbital-secrets
+          env:
+            - name: INFERENCE_URL
+              value: "http://inference:{{ .Values.inference.port }}"
+            {{- range $key, $val := .Values.sources.env }}
+            - name: {{ $key }}
+              value: {{ $val | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.sources.resources | nindent 12 }}
+          volumeMounts:
+            - name: raw-data
+              mountPath: /mnt/nexus-nas/orbital-sigint/raw
+      volumes:
+        - name: raw-data
+          nfs:
+            server: {{ .Values.nfs.server }}
+            path: {{ .Values.nfs.rawPath }}

@@ -1,0 +1,67 @@
+graph TB
+    subgraph "Layer A: Source Ingestion"
+        ESP32["4x ESP32-S3<br/>WiFi CSI"]
+        FLIP["Flipper Zero<br/>433MHz RF"]
+        HACKRF["HackRF One<br/>SDR (future)"]
+        KRAKEN["KrakenSDR<br/>DF (future)"]
+        ACLED_SRC["ACLED API"]
+        GDELT_SRC["GDELT API"]
+        FIRMS_SRC["NASA FIRMS"]
+        OPENSKY_SRC["OpenSky ADS-B"]
+        CELESTRAK_SRC["CelesTrak TLE"]
+        AIS_SRC["AIS Maritime"]
+        RAD_SRC["Safecast Radiation"]
+        NOAA_SRC["NOAA/USGS"]
+    end
+
+    subgraph "Layer B: Normalization"
+        RUST_ING["Rust Ingestion<br/>UDP + Serial"]
+        PY_SOURCES["Python Source Modules<br/>Crucix Pattern"]
+        FEAT_EXT["Feature Extraction"]
+        ORBITAL["ISS Orbital Geometry<br/>SGP4"]
+        DELTA["Sweep Delta<br/>Computation"]
+    end
+
+    subgraph "Layer C: Event Store"
+        PG["PostgreSQL + PostGIS"]
+        REDIS["Redis Pub/Sub"]
+        NFS["NFS Archive<br/>1.8TB"]
+    end
+
+    subgraph "Layer D: Inference & Analytics"
+        RULES["Rules Engine<br/>10 Deterministic Rules"]
+        ANOMALY["Anomaly Detection<br/>IF + OCSVM + AE"]
+        CSI_ML["CSI Intelligence<br/>Presence + Motion + FP"]
+        CORR["Correlation Engine<br/>HDBSCAN + Bayesian + Graph"]
+        TIER["Alert Tiering<br/>FLASH / PRIORITY / ROUTINE"]
+    end
+
+    subgraph "Layer E: Operator Interface"
+        API["FastAPI Backend"]
+        MAP["MapLibre GL Map"]
+        TIMELINE["Timeline + Replay"]
+        ALERTS["Alert Feed"]
+        EVIDENCE["Evidence Panel"]
+    end
+
+    subgraph "Layer F: Orchestration"
+        K3S["K3s Cluster"]
+        WG["WireGuard Mesh"]
+        HELM["Helm Charts"]
+    end
+
+    ESP32 & FLIP --> RUST_ING
+    HACKRF & KRAKEN --> RUST_ING
+    ACLED_SRC & GDELT_SRC & FIRMS_SRC & OPENSKY_SRC & CELESTRAK_SRC & AIS_SRC & RAD_SRC & NOAA_SRC --> PY_SOURCES
+    RUST_ING --> REDIS
+    PY_SOURCES --> FEAT_EXT --> PG
+    PY_SOURCES --> ORBITAL --> PG
+    PY_SOURCES --> DELTA
+    PG --> RULES --> TIER
+    PG --> ANOMALY --> TIER
+    PG --> CSI_ML --> TIER
+    PG --> CORR --> TIER
+    TIER --> PG
+    PG --> API --> MAP & TIMELINE & ALERTS & EVIDENCE
+    REDIS --> API
+    K3S --> |manages| API & RUST_ING & PY_SOURCES & ANOMALY

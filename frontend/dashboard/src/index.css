@@ -1,0 +1,482 @@
+/* =========================================================================
+ * Orbital SIGINT — Global Styles
+ * Dark ops aesthetic with glass-morphism panels
+ * ======================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* --------------------------------------------------------------------------
+ * Design tokens
+ * ----------------------------------------------------------------------- */
+:root {
+  /* Backgrounds */
+  --bg-primary: #0a0e17;
+  --bg-secondary: #111827;
+  --bg-tertiary: #1a2332;
+  --bg-panel: #0d1320;
+
+  /* Borders */
+  --border: #1e2d3d;
+  --border-active: #2563eb;
+
+  /* Text */
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Accents */
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+
+  /* Alert tiers */
+  --alert-flash: #ef4444;
+  --alert-priority: #f59e0b;
+  --alert-routine: #3b82f6;
+
+  /* Confidence scoring */
+  --score-high: #22c55e;
+  --score-medium: #f59e0b;
+  --score-low: #ef4444;
+
+  /* Typography */
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+ * Reset
+ * ----------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* --------------------------------------------------------------------------
+ * Scrollbar
+ * ----------------------------------------------------------------------- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-blue);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--bg-primary);
+}
+
+/* --------------------------------------------------------------------------
+ * MapLibre GL overrides
+ * ----------------------------------------------------------------------- */
+.maplibregl-map {
+  background: transparent !important;
+}
+
+.maplibregl-ctrl-attrib {
+  opacity: 0.4;
+  font-size: 10px;
+}
+
+/* --------------------------------------------------------------------------
+ * App shell — CSS Grid layout (moved to styles/layout.css)
+ * See layout.css for responsive grid with 3 breakpoints.
+ * ----------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+ * Top bar
+ * ----------------------------------------------------------------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  padding: 0 16px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar__icon {
+  color: var(--accent-cyan);
+}
+
+.topbar__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.topbar__subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.topbar__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.topbar__status--ok  { color: var(--score-high); }
+.topbar__status--err { color: var(--alert-flash); }
+
+.topbar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.topbar__status--ok .topbar__dot {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.topbar__clock {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.topbar__clock-sep { color: var(--text-muted); }
+.topbar__clock-z   { color: var(--accent-cyan); font-size: 11px; margin-left: 1px; }
+
+/* --------------------------------------------------------------------------
+ * Sidebar
+ * ----------------------------------------------------------------------- */
+.sidebar {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 8px;
+  position: relative;
+  transition: width 0.2s ease;
+}
+
+.sidebar--collapsed {
+  padding: 8px 4px;
+}
+
+.sidebar__toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.sidebar__toggle:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-primary);
+}
+
+.sidebar__section {
+  margin-top: 16px;
+}
+
+.sidebar__section:first-of-type {
+  margin-top: 36px;
+}
+
+.sidebar__heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+
+.sidebar__placeholder {
+  padding: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+/* Layer toggles */
+.layer-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+
+.layer-toggle:hover {
+  background: var(--bg-tertiary);
+}
+
+.layer-toggle__input {
+  display: none;
+}
+
+.layer-toggle__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.layer-toggle__label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.layer-toggle__label--off {
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+ * Map container
+ * ----------------------------------------------------------------------- */
+.map-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: var(--bg-primary);
+}
+
+.map-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.map-placeholder__hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+ * Timeline
+ * ----------------------------------------------------------------------- */
+.timeline {
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border);
+  position: relative;
+}
+
+.timeline--collapsed {
+  overflow: hidden;
+}
+
+.timeline__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.timeline__toggle:hover {
+  color: var(--text-primary);
+}
+
+.timeline__content {
+  padding: 8px 12px;
+  height: calc(100% - 32px);
+}
+
+.timeline__placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+ * Evidence panel
+ * ----------------------------------------------------------------------- */
+.evidence-panel {
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  height: 100%;
+  overflow-y: auto;
+}
+
+.evidence-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.evidence-panel__header h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.evidence-panel__close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.evidence-panel__close:hover {
+  color: var(--text-primary);
+}
+
+.evidence-panel__body {
+  padding: 16px;
+}
+
+.evidence-panel__placeholder {
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 40px 0;
+}
+
+/* --------------------------------------------------------------------------
+ * MapLibre popup overrides
+ * ----------------------------------------------------------------------- */
+.orbital-popup .maplibregl-popup-content {
+  background: rgba(13, 19, 32, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.orbital-popup .maplibregl-popup-tip {
+  border-top-color: rgba(13, 19, 32, 0.92);
+}
+
+.popup-content {
+  padding: 8px 12px;
+  min-width: 180px;
+}
+
+.popup-title {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  text-transform: capitalize;
+}
+
+.popup-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  padding: 2px 0;
+  color: var(--text-secondary);
+}
+
+.popup-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-primary);
+}
+
+.popup-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  letter-spacing: 0.05em;
+}
+
+.popup-badge--flash    { background: rgba(239,68,68,0.2); color: #ef4444; }
+.popup-badge--priority { background: rgba(245,158,11,0.2); color: #f59e0b; }
+.popup-badge--routine  { background: rgba(59,130,246,0.2); color: #3b82f6; }

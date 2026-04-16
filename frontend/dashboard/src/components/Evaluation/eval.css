@@ -1,0 +1,214 @@
+/* =========================================================================
+ * Evaluation dashboard styles
+ * ======================================================================= */
+
+.eval-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eval-panel {
+  width: 720px;
+  max-height: 85vh;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.eval-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.eval-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.eval-close {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.eval-close:hover { color: var(--text-primary); border-color: var(--accent-blue); }
+
+.eval-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px;
+}
+
+.eval-loading, .eval-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 40px 0;
+}
+
+/* ----- Summary Cards ----- */
+.eval-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.eval-card {
+  padding: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-top: 3px solid;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.eval-card__icon { margin-bottom: 4px; }
+
+.eval-card__value {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.eval-card__label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+/* ----- Sections ----- */
+.eval-section {
+  margin-bottom: 16px;
+}
+
+.eval-section__title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+/* ----- Calibration Chart ----- */
+.eval-cal {
+  display: flex;
+  gap: 4px;
+  align-items: flex-end;
+  height: 120px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.eval-cal__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.eval-cal__bars {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 100px;
+  width: 100%;
+}
+
+.eval-cal__bar {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  min-height: 2px;
+  transition: height 0.3s;
+}
+
+.eval-cal__bar--predicted { background: var(--accent-blue); opacity: 0.6; }
+.eval-cal__bar--actual    { background: #f59e0b; }
+
+.eval-cal__label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--text-muted);
+}
+
+.eval-cal__legend {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.eval-cal__dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  margin-right: 3px;
+}
+.eval-cal__dot--predicted { background: var(--accent-blue); opacity: 0.6; }
+.eval-cal__dot--actual    { background: #f59e0b; }
+
+/* ----- Tables ----- */
+.eval-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.eval-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.eval-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(30, 45, 61, 0.3);
+  color: var(--text-secondary);
+}
+
+.eval-table__tier { font-weight: 600; color: var(--text-primary); }
+.eval-table__mono { font-family: var(--font-mono); font-size: 10px; }
+
+/* ----- Delay ----- */
+.eval-delay {
+  display: flex;
+  gap: 24px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.eval-delay strong {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}

@@ -1,0 +1,59 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: postgres-init
+  namespace: orbital-sigint
+  labels:
+    app.kubernetes.io/name: postgres-init
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: orbital-sigint
+spec:
+  backoffLimit: 5
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: postgres-init
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: nexus-master
+      restartPolicy: OnFailure
+      initContainers:
+        # Wait for postgres to be accepting connections before running init
+        - name: wait-for-postgres
+          image: postgis/postgis:16-3.4-alpine
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready -h postgres.orbital-sigint.svc.cluster.local -U orbital -d orbital_sigint; do
+                echo "Waiting for postgres..."
+                sleep 2
+              done
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
+      containers:
+        - name: init-extensions
+          image: postgis/postgis:16-3.4-alpine
+          command:
+            - psql
+            - -h
+            - postgres.orbital-sigint.svc.cluster.local
+            - -U
+            - orbital
+            - -d
+            - orbital_sigint
+            - -c
+            - |
+              CREATE EXTENSION IF NOT EXISTS postgis;
+              CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+              CREATE EXTENSION IF NOT EXISTS pg_trgm;
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD

@@ -1,0 +1,157 @@
+/* =========================================================================
+ * Flight detail panel styles
+ * ======================================================================= */
+
+.flight-detail {
+  position: absolute;
+  top: 60px;
+  right: 10px;
+  z-index: 50;
+  width: 280px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  animation: flight-detail-in 0.2s ease;
+}
+
+@keyframes flight-detail-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.flight-detail__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
+}
+
+.flight-detail__icon {
+  color: #22d3ee;
+  flex-shrink: 0;
+}
+
+.flight-detail__callsign {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.04em;
+}
+
+.flight-detail__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.flight-detail__badge--mil {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.flight-detail__badge--emg {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  animation: alert-pulse 1.5s ease-in-out infinite;
+}
+
+.flight-detail__close {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.flight-detail__close:hover {
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+}
+
+/* Info grid */
+.flight-detail__grid {
+  padding: 6px 10px;
+}
+
+.flight-detail__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(30, 45, 61, 0.4);
+}
+
+.flight-detail__row:last-child {
+  border-bottom: none;
+}
+
+.flight-detail__label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.flight-detail__value {
+  font-size: 11px;
+  color: var(--text-primary);
+}
+
+.flight-detail__value--mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.flight-detail__value--alert {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+/* Altitude sparkline */
+.flight-detail__sparkline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 8px;
+}
+
+.flight-detail__sparkline-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  min-width: 32px;
+}
+
+.alt-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-primary);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.alt-bar__fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #06b6d4);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}

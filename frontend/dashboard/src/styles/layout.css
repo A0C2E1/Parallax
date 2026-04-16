@@ -1,0 +1,206 @@
+/* =========================================================================
+ * Responsive CSS Grid Layout
+ *
+ * 5 regions: topbar, sidebar, map, timeline, evidence
+ * 3 breakpoints: large (≥1440), medium (1024-1439), small (768-1023)
+ * ======================================================================= */
+
+:root {
+  --topbar-height: 48px;
+  --sidebar-width: 280px;
+  --sidebar-collapsed: 56px;
+  --timeline-height: 240px;
+  --timeline-collapsed: 36px;
+  --evidence-width: 380px;
+}
+
+/* ---- Base layout: large screens (≥1440px) ---- */
+.app-layout {
+  display: grid;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  grid-template-rows: var(--topbar-height) 1fr var(--timeline-height);
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-areas:
+    "topbar   topbar"
+    "sidebar  map"
+    "sidebar  timeline";
+  transition: grid-template-columns 0.3s ease, grid-template-rows 0.3s ease;
+}
+
+/* Sidebar collapsed */
+.app-layout--sidebar-collapsed {
+  grid-template-columns: var(--sidebar-collapsed) 1fr;
+}
+
+/* Timeline collapsed (minimize button) */
+.app-layout--timeline-collapsed {
+  grid-template-rows: var(--topbar-height) 1fr var(--timeline-collapsed);
+}
+
+/* Evidence panel open — adds third column */
+.app-layout--evidence-open {
+  grid-template-columns: var(--sidebar-width) 1fr var(--evidence-width);
+  grid-template-areas:
+    "topbar   topbar   topbar"
+    "sidebar  map      evidence"
+    "sidebar  timeline evidence";
+}
+
+/* Evidence + sidebar collapsed */
+.app-layout--sidebar-collapsed.app-layout--evidence-open {
+  grid-template-columns: var(--sidebar-collapsed) 1fr var(--evidence-width);
+}
+
+/* ---- Grid area assignments ---- */
+.area-topbar {
+  grid-area: topbar;
+  z-index: 100;
+}
+
+.area-sidebar {
+  grid-area: sidebar;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 80;
+}
+
+.area-map {
+  grid-area: map;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.area-timeline {
+  grid-area: timeline;
+  z-index: 60;
+  overflow: hidden;
+}
+
+.area-evidence {
+  grid-area: evidence;
+  overflow-y: auto;
+  z-index: 90;
+}
+
+/* ---- Medium screens (1024-1439px) ---- */
+@media (max-width: 1439px) {
+  :root {
+    --topbar-height: 44px;
+    --timeline-height: 180px;
+  }
+
+  .app-layout {
+    grid-template-columns: var(--sidebar-collapsed) 1fr;
+  }
+
+  /* Evidence as bottom sheet instead of right panel */
+  .app-layout--evidence-open {
+    grid-template-columns: var(--sidebar-collapsed) 1fr;
+    grid-template-rows: var(--topbar-height) 1fr var(--evidence-width);
+    grid-template-areas:
+      "topbar   topbar"
+      "sidebar  map"
+      "sidebar  evidence";
+  }
+
+  /* Hide timeline when evidence is open on medium */
+  .app-layout--evidence-open .area-timeline {
+    display: none;
+  }
+}
+
+/* ---- Small screens / tablet (768-1023px) ---- */
+@media (max-width: 1023px) {
+  :root {
+    --topbar-height: 40px;
+  }
+
+  .app-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: var(--topbar-height) 1fr;
+    grid-template-areas:
+      "topbar"
+      "map";
+  }
+
+  /* Sidebar becomes a drawer overlay */
+  .area-sidebar {
+    position: fixed;
+    top: var(--topbar-height);
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 200;
+  }
+
+  .app-layout--sidebar-open .area-sidebar {
+    transform: translateX(0);
+  }
+
+  /* Sidebar backdrop */
+  .sidebar-backdrop {
+    display: none;
+  }
+
+  .app-layout--sidebar-open .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    top: var(--topbar-height);
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 190;
+  }
+
+  /* Timeline: hidden by default, slide-up panel */
+  .area-timeline {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 200px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+    z-index: 150;
+  }
+
+  .app-layout--timeline-open .area-timeline {
+    transform: translateY(0);
+  }
+
+  /* Evidence: full-screen modal */
+  .area-evidence {
+    position: fixed;
+    inset: 0;
+    top: var(--topbar-height);
+    background: var(--bg-panel);
+    z-index: 300;
+    overflow-y: auto;
+  }
+}
+
+/* ---- Extra small (<768px) ---- */
+@media (max-width: 767px) {
+  :root {
+    --topbar-height: 36px;
+  }
+
+  .topbar__title {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  .topbar__version,
+  .topbar__sweep,
+  .topbar__center {
+    display: none;
+  }
+}

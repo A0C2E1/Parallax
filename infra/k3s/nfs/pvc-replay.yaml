@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nfs-replay-pvc
+  namespace: orbital-sigint
+  labels:
+    app.kubernetes.io/name: nfs-replay
+    app.kubernetes.io/component: storage
+    app.kubernetes.io/part-of: orbital-sigint
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: nfs
+  resources:
+    requests:
+      storage: 500Gi

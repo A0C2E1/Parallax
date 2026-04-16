@@ -1,0 +1,81 @@
+/* =========================================================================
+ * Theme picker card styles
+ * ======================================================================= */
+
+.theme-picker {
+  padding: 12px 0;
+}
+
+.theme-picker__heading {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.theme-picker__cards {
+  display: flex;
+  gap: 8px;
+}
+
+/* Individual theme card */
+.theme-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-ui);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.theme-card:hover {
+  border-color: var(--text-muted);
+  background: var(--bg-tertiary);
+}
+
+.theme-card--active {
+  border-color: var(--accent-cyan);
+}
+
+.theme-card--active:hover {
+  border-color: var(--accent-cyan);
+}
+
+/* Color swatch strip */
+.theme-card__swatches {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.theme-card__swatch {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Label */
+.theme-card__label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 4px;
+}
+
+/* Description */
+.theme-card__desc {
+  font-size: 9px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}

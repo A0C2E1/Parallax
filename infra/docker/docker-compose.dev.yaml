@@ -1,0 +1,93 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: orbital-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: orbital_sigint
+      POSTGRES_USER: orbital
+      POSTGRES_PASSWORD: orbital_sigint_2026
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orbital -d orbital_sigint"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: orbital-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  postgres-init:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: orbital-postgres-init
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      PGPASSWORD: orbital_sigint_2026
+    command: >
+      psql -h postgres -U orbital -d orbital_sigint -c "
+        CREATE EXTENSION IF NOT EXISTS postgis;
+        CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\";
+        CREATE EXTENSION IF NOT EXISTS pg_trgm;
+      "
+
+  api:
+    build:
+      context: ../../
+      dockerfile: infra/docker/Dockerfile.api
+    container_name: orbital-api
+    ports:
+      - "8768:8768"
+    env_file:
+      - ../../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../../services:/app/services
+    command: >
+      uvicorn services.api.main:app
+      --host 0.0.0.0
+      --port 8768
+      --reload
+      --reload-dir services
+
+  sources:
+    build:
+      context: ../../
+      dockerfile: infra/docker/Dockerfile.sources
+    container_name: orbital-sources
+    env_file:
+      - ../../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../../services:/app/services
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,160 @@
+/* =========================================================================
+ * CSI intelligence panel styles
+ * ======================================================================= */
+
+.csi-panel {
+  border-top: 1px solid var(--border);
+  padding: 6px 12px;
+  flex-shrink: 0;
+}
+
+.csi-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background: none;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.csi-panel__header:hover { color: var(--text-primary); }
+
+.csi-panel__count {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 9px;
+}
+
+/* Compact row */
+.csi-panel__compact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.csi-compact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+}
+
+.csi-compact__id {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+  width: 40px;
+}
+
+.csi-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.csi-dot--green { background: #22c55e; }
+.csi-dot--red   { background: #ef4444; }
+.csi-dot--amber { background: #f59e0b; }
+.csi-dot--gray  { background: #64748b; }
+
+/* Cards */
+.csi-panel__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.csi-card {
+  padding: 8px 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.csi-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.csi-card__id {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.csi-card__conn {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.csi-card__conn--ok  { background: #22c55e; animation: pulse-glow 2s infinite; }
+.csi-card__conn--err { background: #ef4444; }
+
+/* Tier rows */
+.csi-tier {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  font-size: 10px;
+}
+
+.csi-tier__label {
+  width: 50px;
+  color: var(--text-muted);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.csi-tier__value {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+/* Pill badges */
+.csi-pill {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+}
+
+.csi-pill--present  { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+.csi-pill--absent   { background: rgba(100, 116, 139, 0.15); color: #64748b; }
+.csi-pill--normal   { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+.csi-pill--anomaly  { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+.csi-pill--baseline { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
+.csi-pill--changed  { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
+/* Progress bar */
+.csi-bar-track {
+  flex: 1;
+  height: 4px;
+  background: var(--bg-primary);
+  border-radius: 2px;
+  overflow: hidden;
+  max-width: 60px;
+}
+
+.csi-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}

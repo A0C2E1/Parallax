@@ -1,0 +1,43 @@
+# =============================================================================
+# Orbital SIGINT — Production Value Overrides
+#
+# Non-secret production settings. Layer on top of values.yaml:
+#   helm install orbital ./orbital-sigint \
+#     -f values.yaml \
+#     -f values-production.yaml \
+#     -f values-secrets.yaml
+# =============================================================================
+
+api:
+  replicas: 1
+  workers: 2
+  env:
+    LOG_LEVEL: "WARNING"
+    ML_SCORING_ENABLED: "true"
+    INFERENCE_URL: "http://inference:8501"
+
+sources:
+  env:
+    SWEEP_INTERVAL_SECONDS: "900"    # 15 min
+    GDELT_TIMESPAN: "15min"
+    GDELT_MAX_RECORDS: "250"
+    HACKRF_ENABLED: "false"
+    KRAKENSDR_ENABLED: "false"
+    ML_SCORING_ENABLED: "true"
+    ML_ANOMALY_THRESHOLD: "0.6"
+    CORRELATION_INTERVAL_SWEEPS: "4"
+    FIRMS_MIN_CONFIDENCE: "nominal"
+    RADIATION_LOOKBACK_DAYS: "1"
+    NOAA_MIN_MAGNITUDE: "4.0"
+
+inference:
+  env:
+    MODEL_VERSION: "v0.1"
+    LOG_LEVEL: "WARNING"
+
+ingestion:
+  env:
+    LOG_LEVEL: "INFO"
+
+frontend:
+  nodePort: 30080

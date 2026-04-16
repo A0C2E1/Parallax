@@ -1,0 +1,338 @@
+# =============================================================================
+# Deploy to Pi Cluster
+#
+# Deploys Orbital SIGINT to the 5-node Raspberry Pi 5 cluster via Helm.
+#
+# Triggers:
+#   - Manual dispatch (choose environment, image tag, dry-run option)
+#   - Automatic on GitHub Release publish (production only)
+#
+# Requires a self-hosted runner on the ThinkStation (10.0.30.3) with SSH
+# access to nexus-master (10.0.20.3). The runner must have labels:
+#   [self-hosted, orbital-sigint]
+#
+# Safety features:
+#   - Pre-flight cluster health checks
+#   - Helm lint before deploy
+#   - Helm diff preview (dry-run mode)
+#   - Health verification after deploy
+#   - Automatic rollback on health check failure
+#   - Post-deploy smoke tests
+#   - GitHub environment protection rules (manual approval for production)
+# =============================================================================
+
+name: Deploy to Pi Cluster
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Deployment environment"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      image_tag:
+        description: "Image tag to deploy"
+        required: true
+        default: "latest"
+      dry_run:
+        description: "Dry run (helm diff only, no apply)"
+        required: false
+        type: boolean
+        default: false
+
+  release:
+    types: [published]
+
+env:
+  NAMESPACE: orbital-sigint
+  HELM_RELEASE: orbital
+  HELM_CHART: infra/helm/orbital-sigint
+  MASTER_HOST: 10.0.20.3
+  MASTER_USER: pi
+  ADMIN_HOST: 10.0.20.5
+  API_PORT: 30768
+
+jobs:
+  # ============================================================
+  # Pre-deployment checks
+  # ============================================================
+  pre-check:
+    name: Pre-deployment Checks
+    runs-on: [self-hosted, orbital-sigint]
+    timeout-minutes: 5
+
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      environment: ${{ steps.env.outputs.environment }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Determine environment
+        id: env
+        run: |
+          if [[ "${{ github.event_name }}" == "release" ]]; then
+            echo "environment=production" >> $GITHUB_OUTPUT
+          else
+            echo "environment=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Determine image tag
+        id: tag
+        run: |
+          if [[ "${{ github.event_name }}" == "release" ]]; then
+            TAG="${{ github.event.release.tag_name }}"
+          else
+            TAG="${{ github.event.inputs.image_tag }}"
+          fi
+          echo "tag=${TAG}" >> $GITHUB_OUTPUT
+          echo "Image tag: ${TAG}"
+
+      - name: Verify cluster accessibility
+        run: |
+          echo "Checking SSH to nexus-master..."
+          ssh -o ConnectTimeout=10 ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+            "echo 'SSH OK'" || {
+            echo "::error::Cannot reach nexus-master via SSH"
+            exit 1
+          }
+
+      - name: Verify K3s nodes
+        run: |
+          echo "Checking K3s node status..."
+          NODE_STATUS=$(ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+            "kubectl get nodes --no-headers" 2>/dev/null)
+
+          echo "$NODE_STATUS"
+          READY=$(echo "$NODE_STATUS" | grep -c " Ready" || echo "0")
+          TOTAL=$(echo "$NODE_STATUS" | wc -l)
+
+          echo ""
+          echo "Nodes: ${READY}/${TOTAL} Ready"
+
+          if [ "$READY" -lt 3 ]; then
+            echo "::error::Fewer than 3 nodes ready — aborting deployment"
+            exit 1
+          fi
+
+          if [ "$READY" -lt "$TOTAL" ]; then
+            echo "::warning::${READY}/${TOTAL} nodes ready — some nodes are down"
+          fi
+
+      - name: Helm lint
+        run: |
+          helm lint ${{ env.HELM_CHART }}/ \
+            --set imageTag=${{ steps.tag.outputs.tag }}
+
+      - name: Sync chart to master
+        run: |
+          rsync -avz --delete ${{ env.HELM_CHART }}/ \
+            ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }}:/tmp/orbital-helm/
+
+      - name: Helm diff (preview changes)
+        continue-on-error: true
+        run: |
+          echo "Previewing changes..."
+          ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+            "helm diff upgrade ${{ env.HELM_RELEASE }} /tmp/orbital-helm/ \
+              --namespace ${{ env.NAMESPACE }} \
+              --set imageTag=${{ steps.tag.outputs.tag }} \
+              2>/dev/null" || echo "(helm-diff plugin not installed — skipping preview)"
+
+  # ============================================================
+  # Deploy
+  # ============================================================
+  deploy:
+    name: Deploy to ${{ needs.pre-check.outputs.environment }}
+    runs-on: [self-hosted, orbital-sigint]
+    needs: pre-check
+    if: ${{ github.event.inputs.dry_run != 'true' }}
+    timeout-minutes: 10
+
+    # GitHub environment protection rules (requires manual approval for production)
+    environment:
+      name: ${{ needs.pre-check.outputs.environment }}
+      url: http://${{ env.ADMIN_HOST }}:${{ env.API_PORT }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Record pre-deploy state
+        id: pre_state
+        run: |
+          REVISION=$(ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+            "helm history ${{ env.HELM_RELEASE }} -n ${{ env.NAMESPACE }} \
+              --max 1 -o json 2>/dev/null | jq -r '.[0].revision'" \
+            2>/dev/null || echo "0")
+          echo "revision=${REVISION}" >> $GITHUB_OUTPUT
+          echo "Pre-deploy Helm revision: ${REVISION}"
+
+      - name: Sync Helm chart
+        run: |
+          rsync -avz --delete ${{ env.HELM_CHART }}/ \
+            ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }}:/tmp/orbital-helm/
+
+      - name: Sync secrets (if present)
+        run: |
+          if [ -f "${{ env.HELM_CHART }}/values-secrets.yaml" ]; then
+            scp "${{ env.HELM_CHART }}/values-secrets.yaml" \
+              ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }}:/tmp/orbital-helm/
+            echo "Secrets synced"
+          else
+            echo "No values-secrets.yaml found — using defaults"
+          fi
+
+      - name: Helm upgrade
+        run: |
+          TAG="${{ needs.pre-check.outputs.tag }}"
+          ENV="${{ needs.pre-check.outputs.environment }}"
+
+          HELM_CMD="helm upgrade --install ${{ env.HELM_RELEASE }} /tmp/orbital-helm/"
+          HELM_CMD="$HELM_CMD --namespace ${{ env.NAMESPACE }} --create-namespace"
+          HELM_CMD="$HELM_CMD --set imageTag=${TAG}"
+          HELM_CMD="$HELM_CMD --wait --timeout 300s"
+
+          # Use production values overlay if deploying to production
+          if [ "$ENV" = "production" ] && \
+             ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+               "test -f /tmp/orbital-helm/values-production.yaml"; then
+            HELM_CMD="$HELM_CMD -f /tmp/orbital-helm/values-production.yaml"
+          fi
+
+          # Use secrets overlay if present
+          if ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+               "test -f /tmp/orbital-helm/values-secrets.yaml"; then
+            HELM_CMD="$HELM_CMD -f /tmp/orbital-helm/values-secrets.yaml"
+          fi
+
+          echo "Running: $HELM_CMD"
+          ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} "$HELM_CMD"
+
+      - name: Wait for rollout
+        run: |
+          DEPLOYMENTS="api sources inference frontend"
+
+          for deploy in $DEPLOYMENTS; do
+            echo "Waiting for ${deploy}..."
+            ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+              "kubectl -n ${{ env.NAMESPACE }} rollout status deployment/${deploy} \
+                --timeout=120s 2>/dev/null" || {
+              echo "::warning::${deploy} rollout did not complete within 120s"
+            }
+          done
+
+      - name: Health verification
+        id: health_check
+        run: |
+          echo "Checking API health..."
+          for i in $(seq 1 12); do
+            HEALTH=$(ssh ${{ env.MASTER_USER }}@${{ env.ADMIN_HOST }} \
+              "curl -sf http://localhost:8768/health 2>/dev/null" || echo "")
+
+            if echo "$HEALTH" | python3 -c "
+          import sys,json
+          try:
+              d = json.load(sys.stdin)
+              status = d.get('status', 'unknown')
+              if status == 'ok' or status == 'healthy':
+                  print(f'API healthy: {status}')
+                  sys.exit(0)
+              else:
+                  print(f'API status: {status}')
+                  sys.exit(1)
+          except:
+              sys.exit(1)
+          " 2>/dev/null; then
+              echo "healthy=true" >> $GITHUB_OUTPUT
+              exit 0
+            fi
+            echo "  Attempt $i/12 — waiting 10s..."
+            sleep 10
+          done
+
+          echo "::error::API health check failed after 2 minutes"
+          echo "healthy=false" >> $GITHUB_OUTPUT
+
+      - name: Auto-rollback on failure
+        if: steps.health_check.outputs.healthy != 'true' && steps.pre_state.outputs.revision != '0'
+        run: |
+          echo "::error::ROLLING BACK to Helm revision ${{ steps.pre_state.outputs.revision }}"
+          ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+            "helm rollback ${{ env.HELM_RELEASE }} ${{ steps.pre_state.outputs.revision }} \
+              --namespace ${{ env.NAMESPACE }} --wait --timeout 120s"
+          echo "Rollback complete — deployment failed"
+          exit 1
+
+      - name: Run smoke tests
+        if: steps.health_check.outputs.healthy == 'true'
+        continue-on-error: true
+        run: |
+          API_URL="http://${{ env.ADMIN_HOST }}:${{ env.API_PORT }}" \
+            bash scripts/setup/smoke-test.sh
+
+      - name: Cleanup remote chart
+        if: always()
+        run: |
+          ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+            "rm -rf /tmp/orbital-helm/" 2>/dev/null || true
+
+  # ============================================================
+  # Post-deployment summary
+  # ============================================================
+  summary:
+    name: Deployment Summary
+    runs-on: [self-hosted, orbital-sigint]
+    needs: [pre-check, deploy]
+    if: always()
+
+    steps:
+      - name: Collect cluster state
+        id: state
+        continue-on-error: true
+        run: |
+          PODS=$(ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+            "kubectl -n ${{ env.NAMESPACE }} get pods -o wide --no-headers" 2>/dev/null || echo "unavailable")
+          echo "pods<<PODS_EOF" >> $GITHUB_OUTPUT
+          echo "$PODS" >> $GITHUB_OUTPUT
+          echo "PODS_EOF" >> $GITHUB_OUTPUT
+
+          HELM_REV=$(ssh ${{ env.MASTER_USER }}@${{ env.MASTER_HOST }} \
+            "helm history ${{ env.HELM_RELEASE }} -n ${{ env.NAMESPACE }} \
+              --max 3 -o json 2>/dev/null | jq -r '.[] | \"\(.revision) \(.status) \(.updated)\"'" \
+            2>/dev/null || echo "unavailable")
+          echo "helm_rev<<HELM_EOF" >> $GITHUB_OUTPUT
+          echo "$HELM_REV" >> $GITHUB_OUTPUT
+          echo "HELM_EOF" >> $GITHUB_OUTPUT
+
+      - name: Generate summary
+        run: |
+          ENV="${{ needs.pre-check.outputs.environment }}"
+          TAG="${{ needs.pre-check.outputs.tag }}"
+          DEPLOY_RESULT="${{ needs.deploy.result }}"
+
+          cat >> $GITHUB_STEP_SUMMARY << SUMMARY_EOF
+          ## Deployment Summary
+
+          | Field | Value |
+          |-------|-------|
+          | **Environment** | ${ENV} |
+          | **Image Tag** | \`${TAG}\` |
+          | **Result** | ${DEPLOY_RESULT} |
+          | **Triggered by** | ${{ github.event_name }} |
+          | **Commit** | \`${{ github.sha }}\` |
+
+          ### Pod Status
+          \`\`\`
+          ${{ steps.state.outputs.pods }}
+          \`\`\`
+
+          ### Helm History
+          \`\`\`
+          ${{ steps.state.outputs.helm_rev }}
+          \`\`\`
+          SUMMARY_EOF

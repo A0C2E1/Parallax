@@ -1,0 +1,292 @@
+/* =========================================================================
+ * RecurrencePanel — detected periodic pattern list
+ * ======================================================================= */
+
+.recurrence-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.recurrence-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  max-width: 95vw;
+  background: var(--bg-primary);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.recurrence__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.recurrence__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.recurrence__count {
+  min-width: 16px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border-radius: 7px;
+  background: var(--accent-cyan);
+  color: #0a0e17;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.recurrence__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.recurrence__close:hover {
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+/* Toolbar */
+.recurrence__toolbar {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.recurrence__filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.recurrence__filter-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.recurrence__filter input[type="range"] {
+  flex: 1;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--bg-secondary);
+  border-radius: 2px;
+}
+
+.recurrence__filter input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  cursor: pointer;
+}
+
+.recurrence__filter-val {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  width: 28px;
+  text-align: right;
+}
+
+.recurrence__sort {
+  display: flex;
+  gap: 4px;
+}
+
+.recurrence__sort-btn {
+  padding: 2px 8px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.recurrence__sort-btn:hover { color: var(--text-secondary); }
+
+.recurrence__sort-btn--active {
+  color: var(--accent-cyan);
+  border-color: var(--border);
+}
+
+/* Body */
+.recurrence__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.recurrence__loading,
+.recurrence__empty {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 24px;
+}
+
+/* Recurrence card */
+.recurrence-card {
+  margin-bottom: 4px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.recurrence-card--expanded {
+  border-color: rgba(168, 85, 247, 0.25);
+}
+
+.recurrence-card__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.recurrence-card__header:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* Region indicator */
+.recurrence-card__region {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-primary);
+  font-weight: 600;
+  min-width: 80px;
+}
+
+/* Period label */
+.recurrence-card__period {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #a855f7;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Strength bar */
+.recurrence-card__strength {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 80px;
+}
+
+.recurrence-card__strength-track {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.recurrence-card__strength-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s;
+  min-width: 2px;
+}
+
+.recurrence-card__strength-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.recurrence-card__chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Quick stats row */
+.recurrence-card__stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 10px 6px;
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.recurrence-card__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+}
+
+/* Domain dots */
+.recurrence-card__domains {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.recurrence-card__domain-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.recurrence-card__confidence {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 10px;
+}
+
+/* Expanded detail */
+.recurrence-card__detail {
+  border-top: 1px solid var(--border);
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.12);
+}

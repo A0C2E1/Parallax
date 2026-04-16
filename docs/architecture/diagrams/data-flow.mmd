@@ -1,0 +1,59 @@
+sequenceDiagram
+    participant ESP as ESP32-S3
+    participant RustIng as Rust Ingestion
+    participant Redis as Redis
+    participant Consumer as Redis Consumer
+    participant PG as PostgreSQL
+    participant Sweep as Sweep Runner
+    participant Rules as Rules Engine
+    participant ML as Anomaly Scorer
+    participant Corr as Correlation
+    participant API as FastAPI
+    participant WS as WebSocket
+    participant Dashboard as Dashboard
+
+    Note over ESP,Dashboard: Live Sensor Path (target < 5s)
+    ESP->>RustIng: UDP CSI packet
+    RustIng->>Redis: PUBLISH observations:wifi_csi
+    RustIng->>Redis: LPUSH observations:queue:wifi_csi
+    Redis-->>WS: PubSub → WebSocket
+    WS-->>Dashboard: Live observation marker
+    Consumer->>Redis: BRPOP queue
+    Consumer->>PG: INSERT observation
+
+    Note over Sweep,Dashboard: API Source Path (15 min cycle)
+    Sweep->>Sweep: Parallel fetch (asyncio.gather)
+    activate Sweep
+    Sweep->>Sweep: ACLED armed conflict
+    Sweep->>Sweep: GDELT news/media
+    Sweep->>Sweep: NASA FIRMS thermal
+    Sweep->>Sweep: OpenSky ADS-B
+    Sweep->>Sweep: CelesTrak orbital
+    Sweep->>Sweep: AIS maritime
+    Sweep->>Sweep: Safecast radiation
+    Sweep->>Sweep: NOAA/USGS seismic
+    deactivate Sweep
+    Sweep->>PG: INSERT batch observations
+    Sweep->>Sweep: GPS jamming analysis (derived from ADS-B)
+    Sweep->>PG: INSERT jamming observations
+
+    Note over Rules,ML: Rules + ML Scoring (post-sweep)
+    Sweep->>Rules: Evaluate current sweep
+    Rules->>Rules: 10 deterministic rules
+    Rules->>PG: INSERT candidate events (FLASH/PRIORITY/ROUTINE)
+    Sweep->>ML: POST /score/anomalies
+    ML->>ML: Isolation Forest + OCSVM + Autoencoder
+    ML->>PG: INSERT ML anomaly events
+
+    Note over Corr,Dashboard: Correlation (every 4 sweeps)
+    Corr->>PG: SELECT recent observations (48h window)
+    Corr->>Corr: HDBSCAN spatial-temporal clustering
+    Corr->>Corr: Bayesian confidence fusion
+    Corr->>Corr: Graph-based cross-domain linking
+    Corr->>PG: INSERT correlated multi-source events
+
+    Note over API,Dashboard: Dashboard Rendering
+    API->>PG: Query observations + events
+    API->>Dashboard: GeoJSON FeatureCollections
+    Dashboard->>Dashboard: MapLibre GL render
+    Dashboard->>Dashboard: Timeline + Evidence panels

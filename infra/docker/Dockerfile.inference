@@ -1,0 +1,33 @@
+# Inference service — anomaly scoring on nexus-ai (Pi 5 + Hailo-8L)
+#
+# Uses CPU-only onnxruntime and PyTorch. For Hailo HEF inference the
+# hailo-rt package must be installed on the host OS, not in Docker.
+
+FROM python:3.11-slim-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 libgomp1 && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY pyproject.toml .
+
+# Install core + ML deps (CPU only — no CUDA)
+# onnxruntime works on ARM64; torch uses CPU fallback
+RUN pip install --no-cache-dir -e ".[ml]"
+
+COPY services/shared/ services/shared/
+COPY services/db/ services/db/
+COPY services/normalization/ services/normalization/
+COPY services/inference/ services/inference/
+
+# Pre-trained models are mounted via NFS volume at runtime
+# COPY models/anomaly/ models/anomaly/
+
+EXPOSE 8501
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/health')" || exit 1
+
+CMD ["python", "-m", "services.inference.server"]

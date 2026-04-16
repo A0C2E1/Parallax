@@ -1,0 +1,36 @@
+graph LR
+    subgraph "VLAN 30 — Workstations"
+        TS["ThinkStation P3 Ultra<br/>10.0.30.3<br/>ML Training + Docker Build"]
+        TP["ThinkPad T14<br/>10.0.30.2<br/>Development + Admin"]
+    end
+
+    subgraph "Router"
+        ROUTER["GL.iNet BE9300<br/>OpenWrt<br/>VLAN 20 ↔ VLAN 30"]
+    end
+
+    subgraph "VLAN 20 — Pi Cluster"
+        SWITCH["TP-Link SG2008P<br/>8-port Managed PoE+"]
+
+        subgraph "WireGuard Mesh 10.42.0.0/24"
+            NM["nexus-master<br/>10.0.20.3 / 10.42.0.1<br/>K3s Server + DB + Redis"]
+            NA["nexus-ai<br/>10.0.20.4 / 10.42.0.2<br/>Hailo-8L Inference"]
+            NA2["nexus-ai2<br/>10.0.20.6 / 10.42.0.3<br/>Overflow + Ollama"]
+            NS["nexus-storage<br/>10.0.20.11 / 10.42.0.4<br/>NFS 1.8TB Archive"]
+            NAD["nexus-admin<br/>10.0.20.5 / 10.42.0.5<br/>API + Dashboard + Gateway"]
+        end
+    end
+
+    subgraph "Sensors"
+        E1["ESP32-S3 x4<br/>WiFi CSI<br/>UDP:5005"]
+        FZ["Flipper Zero<br/>Sub-GHz 433MHz<br/>USB Serial"]
+        SDR["HackRF / KrakenSDR<br/>(future)"]
+    end
+
+    TS & TP --- ROUTER
+    ROUTER --- SWITCH
+    SWITCH --- NM & NA & NA2 & NS & NAD
+    E1 -->|UDP 5005| NM
+    FZ -->|Serial| NM
+    SDR -.->|USB/SoapySDR| NM
+    NAD -->|Internet| ROUTER
+    NM <--->|WireGuard| NA & NA2 & NS & NAD

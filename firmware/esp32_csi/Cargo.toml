@@ -1,0 +1,16 @@
+[package]
+name = "orbital-csi-firmware"
+version = "0.1.0"
+edition = "2021"
+description = "ESP32-S3 WiFi CSI collection firmware for Orbital SIGINT Systems"
+
+[dependencies]
+esp-idf-svc = { version = "0.49", features = ["binstart", "std"] }
+esp-idf-hal = "0.44"
+esp-idf-sys = { version = "0.35", features = ["binstart"] }
+embedded-svc = "0.28"
+log = "0.4"
+anyhow = "1"
+
+[build-dependencies]
+embuild = "0.32"

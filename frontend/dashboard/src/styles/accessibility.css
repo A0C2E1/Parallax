@@ -1,0 +1,157 @@
+/* =========================================================================
+ * Accessibility styles
+ * ======================================================================= */
+
+/* --------------------------------------------------------------------------
+ * Reduced motion — disable all animations and transitions
+ * Applied when prefers-reduced-motion: reduce or manually toggled
+ * ----------------------------------------------------------------------- */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* --------------------------------------------------------------------------
+ * Focus visible ring — clear keyboard focus indicator
+ * ----------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Remove focus ring for mouse/touch interactions */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Ensure modal overlays have visible focus on the container */
+.evidence:focus-visible,
+.shortcut-modal:focus-visible,
+.arch-panel:focus-visible,
+.health-panel:focus-visible,
+.settings-panel:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: -2px;
+}
+
+/* --------------------------------------------------------------------------
+ * Skip navigation link
+ * Hidden off-screen, appears on focus for keyboard users
+ * ----------------------------------------------------------------------- */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 0;
+  padding: 8px 16px;
+  background: var(--accent-cyan);
+  color: #000;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  z-index: 10000;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * Screen reader only — visually hidden but accessible
+ * ----------------------------------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * Font size scaling
+ * Applied via html class by AccessibilityProvider
+ * ----------------------------------------------------------------------- */
+html.font-small {
+  font-size: 13px;
+}
+
+html.font-medium {
+  font-size: 14px; /* default */
+}
+
+html.font-large {
+  font-size: 16px;
+}
+
+/* Scale monospace font proportionally */
+html.font-large .topbar__title { font-size: 14px; }
+html.font-large .topbar__clock { font-size: 16px; }
+html.font-small .topbar__title { font-size: 12px; }
+
+/* --------------------------------------------------------------------------
+ * Color-independent indicators
+ * Ensures information is not conveyed by color alone
+ * ----------------------------------------------------------------------- */
+
+/* Alert tier text labels (always visible alongside colored badges) */
+.alert-card__tier {
+  /* Already has text labels — this ensures they're never hidden */
+  min-width: 48px;
+  text-align: center;
+}
+
+/* Layer toggle: add checkmark when active */
+.layer-toggle--active .layer-toggle__dot::after {
+  content: '\2713';
+  position: absolute;
+  top: -2px;
+  left: -1px;
+  font-size: 8px;
+  color: #fff;
+}
+
+.layer-toggle__dot {
+  position: relative;
+}
+
+/* Node health: text status visible alongside dots */
+.sdr-device__status::after {
+  content: attr(data-status);
+  position: absolute;
+  left: 12px;
+  font-size: 8px;
+  white-space: nowrap;
+  color: var(--text-muted);
+  display: none;
+}
+
+/* Show text labels in high contrast mode */
+[data-theme="high-contrast"] .sdr-device__status::after {
+  display: inline;
+}
+
+/* --------------------------------------------------------------------------
+ * High contrast mode overrides
+ * ----------------------------------------------------------------------- */
+[data-theme="high-contrast"] .panel,
+[data-theme="high-contrast"] .evidence,
+[data-theme="high-contrast"] .sidebar {
+  border-width: 2px;
+}
+
+[data-theme="high-contrast"] .alert-card {
+  border-left-width: 5px;
+}
+
+[data-theme="high-contrast"] button:focus-visible {
+  outline-width: 3px;
+}

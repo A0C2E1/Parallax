@@ -1,0 +1,48 @@
+# =============================================================================
+# Orbital SIGINT — Production FastAPI API Server
+# Multi-arch: linux/arm64 (Pi 5), linux/amd64 (ThinkStation)
+# =============================================================================
+
+# ---- Build stage: install Python dependencies into /install prefix ----
+FROM python:3.11-slim-bookworm AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential libpq-dev libgeos-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+COPY pyproject.toml .
+RUN pip install --no-cache-dir --prefix=/install ".[sources]"
+
+# ---- Runtime stage: minimal image with only runtime libs ----
+FROM python:3.11-slim-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 libgeos-c1v5 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /install /usr/local
+
+WORKDIR /app
+
+COPY services/api/ services/api/
+COPY services/shared/ services/shared/
+COPY services/db/ services/db/
+COPY services/rules_engine/ services/rules_engine/
+COPY services/correlation/ services/correlation/
+COPY services/replay/ services/replay/
+COPY services/normalization/ services/normalization/
+COPY services/sources/ services/sources/
+COPY services/inference/ services/inference/
+COPY migrations/ migrations/
+COPY alembic.ini .
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app
+EXPOSE 8768
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8768/health')"
+
+CMD ["python", "-m", "uvicorn", "services.api.main:app", \
+     "--host", "0.0.0.0", "--port", "8768", "--workers", "2"]

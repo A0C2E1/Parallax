@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-models
+  labels:
+    app.kubernetes.io/name: nfs-models
+    app.kubernetes.io/component: storage
+    app.kubernetes.io/part-of: orbital-sigint
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs
+  nfs:
+    server: 10.0.20.11
+    path: /mnt/nexus-nas/orbital-sigint/models

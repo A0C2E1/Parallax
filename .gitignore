@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+
+# Rust
+target/
+
+# Node
+node_modules/
+frontend/dashboard/dist/
+
+# MkDocs build output
+site/
+
+# Environment & secrets
+.env
+values-secrets.yaml
+
+# Data files (keep .gitkeep)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Model artifacts
+models/anomaly/*.onnx
+models/classification/*.onnx
+models/csi/*.onnx
+*.hef
+*.iqdata
+
+# Databases
+*.db
+*.sqlite3
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# WireGuard secrets (private keys and generated configs contain keys)
+infra/wireguard/keys/*.key
+infra/wireguard/configs/
+
+# TLS certificates (private keys and CSRs)
+infra/security/certs/*.key
+infra/security/certs/*.csr
+infra/security/certs/*.srl
+
+# OS
+.DS_Store
+Thumbs.db

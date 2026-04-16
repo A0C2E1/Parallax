@@ -1,0 +1,93 @@
+/* =========================================================================
+ * Animations — fade, slide, and alert pulses
+ * ======================================================================= */
+
+/* Fade in from transparent */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+/* Slide in from right (evidence panel) */
+@keyframes slide-in-right-kf {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+.slide-in-right {
+  animation: slide-in-right-kf 0.25s ease-out;
+}
+
+/* Slide in from bottom (timeline expand) */
+@keyframes slide-in-bottom-kf {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.slide-in-bottom {
+  animation: slide-in-bottom-kf 0.2s ease-out;
+}
+
+/* Pulse glow for active status indicators */
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  50% {
+    opacity: 0.6;
+    box-shadow: 0 0 8px 2px currentColor;
+  }
+}
+
+/* Alert flash — urgent red pulse */
+@keyframes alert-pulse {
+  0%, 100% {
+    background: rgba(239, 68, 68, 0.1);
+    border-color: rgba(239, 68, 68, 0.3);
+  }
+  50% {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.6);
+  }
+}
+
+.alert-pulse {
+  animation: alert-pulse 1.5s ease-in-out infinite;
+}
+
+/* Sweep progress spinner */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Map marker pop-in */
+@keyframes marker-pop {
+  0%   { transform: scale(0); opacity: 0; }
+  70%  { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.marker-pop {
+  animation: marker-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Suspense loading spinner */
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent-cyan);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}

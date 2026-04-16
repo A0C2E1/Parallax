@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbital SIGINT Systems — One-Pager</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  @page {
+    size: letter;
+    margin: 0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #0a0e17;
+    color: #e2e8f0;
+    width: 8.5in;
+    min-height: 11in;
+    margin: 0 auto;
+    padding: 0.4in 0.45in 0.35in;
+    font-size: 8.5pt;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1e2d3d;
+  }
+  .header h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20pt;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: #06b6d4;
+    margin-bottom: 3px;
+  }
+  .header .subtitle {
+    font-size: 9.5pt;
+    font-weight: 400;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+  .header .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7pt;
+    color: #64748b;
+  }
+  .header .meta a { color: #06b6d4; text-decoration: none; }
+
+  /* Two-column layout */
+  .columns {
+    display: flex;
+    gap: 18px;
+  }
+  .col-left { flex: 0 0 58%; }
+  .col-right { flex: 1; }
+
+  /* Section headers */
+  h2 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #06b6d4;
+    margin: 10px 0 5px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid #1e2d3d;
+  }
+
+  h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin: 8px 0 3px;
+  }
+
+  p { margin-bottom: 5px; color: #cbd5e1; font-size: 8pt; }
+
+  /* Bullet lists */
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  ul li {
+    padding-left: 10px;
+    position: relative;
+    margin-bottom: 2px;
+    font-size: 7.8pt;
+    color: #cbd5e1;
+  }
+  ul li::before {
+    content: "\25B8";
+    position: absolute;
+    left: 0;
+    color: #06b6d4;
+    font-size: 7pt;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 6px;
+    font-size: 7.5pt;
+  }
+  th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6.5pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+    text-align: left;
+    padding: 3px 5px;
+    border-bottom: 1px solid #1e2d3d;
+  }
+  td {
+    padding: 2.5px 5px;
+    color: #cbd5e1;
+    border-bottom: 1px solid rgba(30, 45, 61, 0.5);
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 7pt; }
+  .cyan { color: #06b6d4; }
+  .green { color: #22c55e; }
+  .amber { color: #f59e0b; }
+  .muted { color: #64748b; }
+
+  /* Architecture diagram (SVG inline) */
+  .arch-box {
+    background: #111827;
+    border: 1px solid #1e2d3d;
+    border-radius: 4px;
+    padding: 8px;
+    margin: 4px 0;
+  }
+  .arch-box svg { width: 100%; height: auto; display: block; }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin: 4px 0;
+  }
+  .stat-card {
+    background: #111827;
+    border: 1px solid #1e2d3d;
+    border-radius: 3px;
+    padding: 5px 7px;
+    text-align: center;
+  }
+  .stat-card .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12pt;
+    font-weight: 700;
+    color: #06b6d4;
+  }
+  .stat-card .label {
+    font-size: 6pt;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+  }
+
+  /* Compact data list */
+  .data-list {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6.8pt;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  /* Tech badge row */
+  .tech-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin: 4px 0;
+  }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6.5pt;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid #1e2d3d;
+    color: #94a3b8;
+  }
+  .badge--cyan { color: #06b6d4; border-color: rgba(6,182,212,0.3); background: rgba(6,182,212,0.08); }
+  .badge--blue { color: #3b82f6; border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.08); }
+
+  /* Footer */
+  .footer {
+    margin-top: 10px;
+    padding-top: 6px;
+    border-top: 1px solid #1e2d3d;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 6.8pt;
+    color: #475569;
+  }
+  .footer a { color: #06b6d4; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>ORBITAL SIGINT SYSTEMS</h1>
+  <div class="subtitle">Distributed Multi-Source Anomaly Detection & Event Correlation Platform</div>
+  <div class="meta">
+    <span>[Author Name]</span> &nbsp;&bull;&nbsp;
+    <span>2026</span> &nbsp;&bull;&nbsp;
+    <a href="https://github.com/placeholder/orbital-sigint">github.com/placeholder/orbital-sigint</a>
+  </div>
+</div>
+
+<!-- COLUMNS -->
+<div class="columns">
+
+  <!-- LEFT COLUMN -->
+  <div class="col-left">
+
+    <h2>What It Does</h2>
+    <p>
+      Fuses data from <strong>15+ independent source types</strong> &mdash; local RF sensors, satellite thermal
+      detection, armed conflict databases, flight tracking, maritime monitoring, orbital telemetry, radiation
+      networks &mdash; into scored, explainable intelligence events. Runs on a <strong>5-node Raspberry Pi 5
+      cluster</strong> with Hailo-8L AI accelerators (26 TOPS edge inference). Research-grade anomaly detection
+      and event correlation platform built as a portfolio project.
+    </p>
+
+    <h2>Architecture</h2>
+    <p>
+      6-layer pipeline: <strong>Ingestion</strong> (Rust UDP/serial + 12 async Python API modules) &rarr;
+      <strong>Normalization</strong> (RF features, ISS orbital geometry) &rarr;
+      <strong>Event Store</strong> (PostgreSQL+PostGIS, Redis, NFS) &rarr;
+      <strong>Inference</strong> (10 rules + 3 ML models + HDBSCAN correlation) &rarr;
+      <strong>Interface</strong> (FastAPI + MapLibre GL dashboard) &rarr;
+      <strong>Orchestration</strong> (K3s, Helm, WireGuard mesh).
+    </p>
+
+    <h2>Key Capabilities</h2>
+    <ul>
+      <li>Multi-source anomaly detection with cross-domain correlation (conflict + thermal + flight + maritime)</li>
+      <li>ISS orbital observability modeling &mdash; SGP4 geometry with 11-field viewing analysis</li>
+      <li>WiFi CSI presence detection, motion anomaly, and environment fingerprinting (ESP32-S3)</li>
+      <li>Real-time MapLibre GL dark-ops dashboard with timeline replay and evidence panels</li>
+      <li>FLASH / PRIORITY / ROUTINE alert tiering with full explainability chains</li>
+      <li>Historical replay evaluation with measured detection rate, precision, F1, and confidence calibration</li>
+      <li>SDR pipeline: SigMF IQ archival, RF feature extraction, KrakenSDR direction finding</li>
+      <li>Edge ML inference on Hailo-8L (isolation forest + OCSVM + autoencoder ensemble, ONNX)</li>
+      <li>50+ API endpoints with comprehensive OpenAPI documentation</li>
+    </ul>
+
+    <h2>Technology Stack</h2>
+    <div class="tech-badges">
+      <span class="badge badge--cyan">Rust</span>
+      <span class="badge badge--cyan">Python 3.11</span>
+      <span class="badge badge--cyan">FastAPI</span>
+      <span class="badge badge--blue">PostgreSQL + PostGIS</span>
+      <span class="badge badge--blue">Redis</span>
+      <span class="badge">React 18</span>
+      <span class="badge">MapLibre GL</span>
+      <span class="badge">scikit-learn</span>
+      <span class="badge">ONNX Runtime</span>
+      <span class="badge">K3s</span>
+      <span class="badge">Helm</span>
+      <span class="badge">Docker</span>
+      <span class="badge">WireGuard</span>
+      <span class="badge">Hailo-8L</span>
+      <span class="badge">SGP4</span>
+      <span class="badge">SigMF</span>
+    </div>
+
+    <h2>Analytics Pipeline</h2>
+    <table>
+      <tr>
+        <th>Stage</th><th>Method</th><th>Details</th>
+      </tr>
+      <tr>
+        <td class="cyan">1. Rules</td>
+        <td>10 deterministic rules</td>
+        <td class="muted">Cross-domain proximity, source agreement, GPS jamming, rate spikes</td>
+      </tr>
+      <tr>
+        <td class="cyan">2. ML Anomaly</td>
+        <td>IF + OCSVM + AE ensemble</td>
+        <td class="muted">Weighted fusion: 0.40 + 0.35 + 0.25 &rarr; tier mapping</td>
+      </tr>
+      <tr>
+        <td class="cyan">3. CSI Intel</td>
+        <td>3-tier WiFi sensing</td>
+        <td class="muted">Presence, motion anomaly, environment fingerprint</td>
+      </tr>
+      <tr>
+        <td class="cyan">4. Correlation</td>
+        <td>HDBSCAN + Bayesian + Graph</td>
+        <td class="muted">Spatial clustering, confidence fusion, cross-domain linking</td>
+      </tr>
+    </table>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="col-right">
+
+    <h2>System Diagram</h2>
+    <div class="arch-box">
+      <svg viewBox="0 0 260 240" xmlns="http://www.w3.org/2000/svg">
+        <!-- Layer A -->
+        <rect x="5" y="5" width="250" height="30" rx="3" fill="#06b6d4" fill-opacity="0.08" stroke="#06b6d4" stroke-opacity="0.3"/>
+        <text x="130" y="17" text-anchor="middle" fill="#06b6d4" font-family="JetBrains Mono" font-size="7" font-weight="600">A: SOURCE INGESTION</text>
+        <text x="130" y="28" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="5.5">15 sources: ACLED, GDELT, FIRMS, ADS-B, AIS, CSI, RF, SDR...</text>
+        <!-- Arrow -->
+        <line x1="130" y1="35" x2="130" y2="42" stroke="#1e2d3d" stroke-width="1"/>
+        <polygon points="126,42 134,42 130,47" fill="#1e2d3d"/>
+        <!-- Layer B -->
+        <rect x="5" y="47" width="250" height="25" rx="3" fill="#3b82f6" fill-opacity="0.08" stroke="#3b82f6" stroke-opacity="0.3"/>
+        <text x="130" y="58" text-anchor="middle" fill="#3b82f6" font-family="JetBrains Mono" font-size="7" font-weight="600">B: NORMALIZATION</text>
+        <text x="130" y="67" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="5.5">RF features, ISS orbital geometry, sweep delta</text>
+        <!-- Arrow -->
+        <line x1="130" y1="72" x2="130" y2="79" stroke="#1e2d3d" stroke-width="1"/>
+        <polygon points="126,79 134,79 130,84" fill="#1e2d3d"/>
+        <!-- Layer C -->
+        <rect x="5" y="84" width="250" height="25" rx="3" fill="#22c55e" fill-opacity="0.08" stroke="#22c55e" stroke-opacity="0.3"/>
+        <text x="130" y="95" text-anchor="middle" fill="#22c55e" font-family="JetBrains Mono" font-size="7" font-weight="600">C: EVENT STORE</text>
+        <text x="130" y="104" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="5.5">PostgreSQL + PostGIS, Redis, NFS 1.8TB</text>
+        <!-- Arrow -->
+        <line x1="130" y1="109" x2="130" y2="116" stroke="#1e2d3d" stroke-width="1"/>
+        <polygon points="126,116 134,116 130,121" fill="#1e2d3d"/>
+        <!-- Layer D -->
+        <rect x="5" y="121" width="250" height="30" rx="3" fill="#f59e0b" fill-opacity="0.08" stroke="#f59e0b" stroke-opacity="0.3"/>
+        <text x="130" y="132" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono" font-size="7" font-weight="600">D: INFERENCE & ANALYTICS</text>
+        <text x="130" y="143" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="5.5">10 rules + IF/OCSVM/AE + HDBSCAN+Bayesian+Graph</text>
+        <!-- Arrow -->
+        <line x1="130" y1="151" x2="130" y2="158" stroke="#1e2d3d" stroke-width="1"/>
+        <polygon points="126,158 134,158 130,163" fill="#1e2d3d"/>
+        <!-- Layer E -->
+        <rect x="5" y="163" width="250" height="25" rx="3" fill="#8b5cf6" fill-opacity="0.08" stroke="#8b5cf6" stroke-opacity="0.3"/>
+        <text x="130" y="174" text-anchor="middle" fill="#8b5cf6" font-family="JetBrains Mono" font-size="7" font-weight="600">E: OPERATOR INTERFACE</text>
+        <text x="130" y="183" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="5.5">FastAPI (50+ endpoints) + MapLibre GL dashboard</text>
+        <!-- Arrow -->
+        <line x1="130" y1="188" x2="130" y2="195" stroke="#1e2d3d" stroke-width="1"/>
+        <polygon points="126,195 134,195 130,200" fill="#1e2d3d"/>
+        <!-- Layer F -->
+        <rect x="5" y="200" width="250" height="25" rx="3" fill="#64748b" fill-opacity="0.08" stroke="#64748b" stroke-opacity="0.3"/>
+        <text x="130" y="211" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="7" font-weight="600">F: ORCHESTRATION</text>
+        <text x="130" y="220" text-anchor="middle" fill="#94a3b8" font-family="Inter" font-size="5.5">K3s + Helm + WireGuard + Docker (ARM64/AMD64)</text>
+      </svg>
+    </div>
+
+    <h2>Evaluation Metrics</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="value">--.-<span style="font-size:8pt">%</span></div>
+        <div class="label">Detection Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">--.-<span style="font-size:8pt">%</span></div>
+        <div class="label">Precision</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">-.---</div>
+        <div class="label">F1 Score</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">--.-<span style="font-size:8pt">%</span></div>
+        <div class="label">False Positive Rate</div>
+      </div>
+    </div>
+    <p class="muted" style="font-size:6.5pt; text-align:center;">Measured against historical ground truth via replay evaluation</p>
+
+    <h2>Hardware</h2>
+    <table>
+      <tr><th>Node</th><th>Role</th></tr>
+      <tr><td class="mono cyan">nexus-master</td><td>K3s server, PostgreSQL, Redis, Ingestion</td></tr>
+      <tr><td class="mono cyan">nexus-ai</td><td>Hailo-8L inference (26 TOPS)</td></tr>
+      <tr><td class="mono cyan">nexus-ai2</td><td>Overflow inference, Ollama</td></tr>
+      <tr><td class="mono cyan">nexus-storage</td><td>NFS server, 1.8TB IQ archive</td></tr>
+      <tr><td class="mono cyan">nexus-admin</td><td>API, dashboard, sweep runner</td></tr>
+    </table>
+    <p style="font-size:7pt;">+ 4x ESP32-S3 (WiFi CSI) + Flipper Zero (433MHz RF) &nbsp; <strong>Total: ~$2,000</strong></p>
+
+    <h2>Data Sources</h2>
+    <div class="data-list">
+      ACLED (conflict) &bull; GDELT (news) &bull; NASA FIRMS (thermal) &bull;
+      CelesTrak (orbital) &bull; OpenSky (ADS-B) &bull; AIS (maritime) &bull;
+      Safecast (radiation) &bull; NOAA/USGS (seismic) &bull; GPS jamming (derived) &bull;
+      WiFi CSI (ESP32) &bull; 433MHz RF (Flipper) &bull; HackRF SDR &bull; KrakenSDR DF
+    </div>
+
+    <h2>Key Numbers</h2>
+    <table>
+      <tr><td class="cyan mono">15</td><td>data source types</td><td class="cyan mono">50+</td><td>API endpoints</td></tr>
+      <tr><td class="cyan mono">10</td><td>deterministic rules</td><td class="cyan mono">5</td><td>Pi 5 cluster nodes</td></tr>
+      <tr><td class="cyan mono">3</td><td>ML model types</td><td class="cyan mono">100+</td><td>automated tests</td></tr>
+    </table>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>Research-grade portfolio project. Not a product. Not a defense system.</span>
+  <span><a href="https://github.com/placeholder/orbital-sigint">github.com/placeholder/orbital-sigint</a></span>
+</div>
+
+</body>
+</html>

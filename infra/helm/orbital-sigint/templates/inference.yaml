@@ -1,0 +1,87 @@
+# =============================================================================
+# Inference Service (ML Scoring) — Deployment + Service
+# Pinned to nexus-ai (10.0.20.4)
+# =============================================================================
+
+# --- ClusterIP Service ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inference
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+    component: inference
+spec:
+  selector:
+    app: inference
+  ports:
+    - port: {{ .Values.inference.port }}
+      targetPort: {{ .Values.inference.port }}
+      name: http
+
+---
+# --- Deployment ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "orbital.labels" . | nindent 4 }}
+    component: inference
+spec:
+  replicas: {{ .Values.inference.replicas }}
+  selector:
+    matchLabels:
+      app: inference
+  template:
+    metadata:
+      labels:
+        app: inference
+        {{- include "orbital.labels" . | nindent 8 }}
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: {{ .Values.inference.nodeSelector }}
+      containers:
+        - name: inference
+          image: {{ .Values.imageRegistry }}/inference:{{ .Values.imageTag }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.inference.port }}
+          envFrom:
+            - secretRef:
+                name: orbital-secrets
+          env:
+            - name: MODELS_DIR
+              value: "/app/models"
+            {{- range $key, $val := .Values.inference.env }}
+            - name: {{ $key }}
+              value: {{ $val | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.inference.resources | nindent 12 }}
+          volumeMounts:
+            - name: models
+              mountPath: /app/models
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.inference.port }}
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.inference.port }}
+            initialDelaySeconds: 45
+            periodSeconds: 30
+            timeoutSeconds: 10
+      volumes:
+        - name: models
+          nfs:
+            server: {{ .Values.inference.modelsVolume.nfsServer }}
+            path: {{ .Values.inference.modelsVolume.nfsPath }}
+            readOnly: true

@@ -1,0 +1,98 @@
+/* =========================================================================
+ * Shared panel styles — glass-morphism, frosted backgrounds
+ * ======================================================================= */
+
+.panel {
+  background: rgba(13, 19, 32, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.panel--elevated {
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.3),
+    0 2px 4px -2px rgba(0, 0, 0, 0.2);
+}
+
+.panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.panel__body {
+  padding: 12px 14px;
+}
+
+/* Floating map overlay panels */
+.panel--floating {
+  position: absolute;
+  z-index: 50;
+  min-width: 200px;
+  max-width: 360px;
+}
+
+/* Alert tier badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.badge--flash    { background: rgba(239, 68, 68, 0.15); color: var(--alert-flash); border: 1px solid rgba(239, 68, 68, 0.3); }
+.badge--priority { background: rgba(245, 158, 11, 0.15); color: var(--alert-priority); border: 1px solid rgba(245, 158, 11, 0.3); }
+.badge--routine  { background: rgba(59, 130, 246, 0.15); color: var(--alert-routine); border: 1px solid rgba(59, 130, 246, 0.3); }
+
+/* Confidence score display */
+.score {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.score--high   { color: var(--score-high); }
+.score--medium { color: var(--score-medium); }
+.score--low    { color: var(--score-low); }
+
+/* Key-value pair rows */
+.kv-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(30, 45, 61, 0.5);
+  font-size: 12px;
+}
+
+.kv-row:last-child {
+  border-bottom: none;
+}
+
+.kv-row__key {
+  color: var(--text-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kv-row__value {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}

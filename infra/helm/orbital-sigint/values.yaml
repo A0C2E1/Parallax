@@ -1,0 +1,154 @@
+# =============================================================================
+# Orbital SIGINT Systems — Helm Values
+# Master configuration for K3s deployment across the Pi 5 cluster
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Global
+# ---------------------------------------------------------------------------
+namespace: orbital-sigint
+imageRegistry: "ghcr.io/orbital-sigint"
+imageTag: "latest"
+imagePullPolicy: IfNotPresent
+
+# Node assignments (maps services to specific Pi nodes via hostname labels)
+nodes:
+  master: "nexus-master"      # 10.0.20.3 — database, redis, ingestion
+  ai: "nexus-ai"              # 10.0.20.4 — inference, ML workloads
+  ai2: "nexus-ai2"            # 10.0.20.6 — overflow inference
+  storage: "nexus-storage"    # 10.0.20.11 — NFS, raw IQ archive
+  admin: "nexus-admin"        # 10.0.20.5 — API, sources, frontend
+
+# ---------------------------------------------------------------------------
+# PostgreSQL (PostGIS)
+# ---------------------------------------------------------------------------
+postgres:
+  enabled: true
+  image: postgis/postgis:16-3.4-alpine
+  nodeSelector: nexus-master
+  storage: 50Gi
+  hostPath: /var/lib/orbital-sigint/postgres
+  resources:
+    requests: { cpu: "500m", memory: "512Mi" }
+    limits: { cpu: "2000m", memory: "2Gi" }
+  credentials:
+    database: orbital_sigint
+    username: orbital
+    password: orbital_sigint_2026  # CHANGE IN PRODUCTION — use secrets
+
+# ---------------------------------------------------------------------------
+# Redis
+# ---------------------------------------------------------------------------
+redis:
+  enabled: true
+  image: redis:7-alpine
+  nodeSelector: nexus-master
+  storage: 5Gi
+  hostPath: /var/lib/orbital-sigint/redis
+  maxMemory: "512mb"
+  resources:
+    requests: { cpu: "100m", memory: "128Mi" }
+    limits: { cpu: "500m", memory: "512Mi" }
+
+# ---------------------------------------------------------------------------
+# API Service (FastAPI)
+# ---------------------------------------------------------------------------
+api:
+  replicas: 1
+  nodeSelector: nexus-admin
+  port: 8768
+  workers: 2
+  resources:
+    requests: { cpu: "250m", memory: "256Mi" }
+    limits: { cpu: "1500m", memory: "1Gi" }
+  env:
+    LOG_LEVEL: "INFO"
+    ML_SCORING_ENABLED: "true"
+    INFERENCE_URL: "http://inference:8501"
+
+# ---------------------------------------------------------------------------
+# Sources / Sweep Runner
+# ---------------------------------------------------------------------------
+sources:
+  replicas: 1
+  nodeSelector: nexus-admin   # Only node with internet access
+  resources:
+    requests: { cpu: "200m", memory: "256Mi" }
+    limits: { cpu: "1000m", memory: "512Mi" }
+  env:
+    SWEEP_INTERVAL_SECONDS: "900"
+    ACLED_API_KEY: ""         # Set via secret
+    ACLED_EMAIL: ""
+    FIRMS_MAP_KEY: ""
+    GDELT_TIMESPAN: "15min"
+    HACKRF_ENABLED: "false"
+    KRAKENSDR_ENABLED: "false"
+    ML_SCORING_ENABLED: "true"
+    ML_ANOMALY_THRESHOLD: "0.6"
+    CORRELATION_INTERVAL_SWEEPS: "4"
+
+# ---------------------------------------------------------------------------
+# Inference Service (ML scoring)
+# ---------------------------------------------------------------------------
+inference:
+  replicas: 1
+  nodeSelector: nexus-ai
+  port: 8501
+  resources:
+    requests: { cpu: "500m", memory: "512Mi" }
+    limits: { cpu: "2000m", memory: "2Gi" }
+  env:
+    MODEL_VERSION: "v0.1"
+  modelsVolume:
+    nfsServer: "10.0.20.11"
+    nfsPath: "/mnt/nexus-nas/orbital-sigint/models"
+
+# ---------------------------------------------------------------------------
+# Ingestion Service (Rust — UDP/TCP sensor data)
+# ---------------------------------------------------------------------------
+ingestion:
+  replicas: 1
+  nodeSelector: nexus-master
+  udpPort: 5005
+  controlPort: 5006
+  resources:
+    requests: { cpu: "200m", memory: "128Mi" }
+    limits: { cpu: "1000m", memory: "256Mi" }
+  env:
+    REDIS_URL: "redis://redis:6379/0"
+
+# ---------------------------------------------------------------------------
+# Frontend (Nginx + static React build)
+# ---------------------------------------------------------------------------
+frontend:
+  replicas: 1
+  nodeSelector: nexus-admin
+  port: 80
+  nodePort: 30080              # Accessible from VLAN 30
+  resources:
+    requests: { cpu: "50m", memory: "64Mi" }
+    limits: { cpu: "250m", memory: "128Mi" }
+
+# ---------------------------------------------------------------------------
+# NFS Volumes (nexus-storage node)
+# ---------------------------------------------------------------------------
+nfs:
+  server: "10.0.20.11"
+  rawPath: "/mnt/nexus-nas/orbital-sigint/raw"
+  rawSize: "500Gi"
+  modelsPath: "/mnt/nexus-nas/orbital-sigint/models"
+  modelsSize: "100Gi"
+  replayPath: "/mnt/nexus-nas/orbital-sigint/replay"
+  replaySize: "500Gi"
+
+# ---------------------------------------------------------------------------
+# Secrets (reference — actual values should be in a sealed-secret or vault)
+# ---------------------------------------------------------------------------
+secrets:
+  postgresPassword: "orbital_sigint_2026"
+  acledApiKey: ""
+  acledEmail: ""
+  firmsMapKey: ""
+  aistreamApiKey: ""
+  openSkyUsername: ""
+  openSkyPassword: ""

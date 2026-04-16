@@ -1,0 +1,50 @@
+graph LR
+    OBS["Raw Observations<br/>12 source types"]
+
+    subgraph S1["Stage 1: Rules Engine (every sweep)"]
+        R1["Conflict-Thermal<br/>Proximity Trigger"]
+        R2["FRP Flash<br/>Threshold"]
+        R3["Mass Casualty<br/>Threshold"]
+        R4["Source Agreement<br/>(≥3 sources)"]
+        R5["Timing Overlap<br/>Multi-domain"]
+        R6["Spatial Clustering<br/>Triple Proximity"]
+        R7["Rate Spike<br/>Detection"]
+        R8["ISS Overpass<br/>Correlation"]
+        R9["GPS Jamming<br/>Zone Alert"]
+        R10["CSI Anomaly<br/>Escalation"]
+    end
+
+    subgraph S2["Stage 2: Anomaly Detection"]
+        IF["Isolation Forest<br/>Unsupervised outlier<br/>Weight: 0.40"]
+        SVM["One-Class SVM<br/>Boundary detection<br/>Weight: 0.35"]
+        AE["Autoencoder<br/>Reconstruction error<br/>Weight: 0.25"]
+        COMBINE["Weighted Score<br/>Fusion"]
+    end
+
+    subgraph S3["Stage 3: Classification"]
+        EC["Event Type<br/>Classification"]
+        TC["Alert Tiering<br/>FLASH >0.85<br/>PRIORITY >0.7<br/>ROUTINE >threshold"]
+        CC["CSI Intelligence<br/>Presence · Motion<br/>Environment FP"]
+    end
+
+    subgraph S4["Stage 4: Correlation (every 4 sweeps)"]
+        HDB["HDBSCAN<br/>Spatial-temporal<br/>clustering"]
+        BAY["Bayesian Fusion<br/>Cross-source<br/>confidence update"]
+        GR["Graph Linking<br/>Entity · Location<br/>Temporal edges"]
+    end
+
+    subgraph S5["Stage 5: Future"]
+        PINN["PINNs<br/>Physics-informed<br/>propagation"]
+        TRAJ["Trajectory<br/>Prediction"]
+        LLM["LLM Analysis<br/>Ollama Llama-3.2"]
+    end
+
+    CE["Candidate Events<br/>with Explainability<br/>+ Supporting Evidence"]
+
+    OBS --> R1 & R2 & R3 & R4 & R5 & R6 & R7 & R8 & R9 & R10
+    R1 & R2 & R3 & R4 & R5 & R6 & R7 & R8 & R9 & R10 --> CE
+    OBS --> IF & SVM & AE
+    IF & SVM & AE --> COMBINE --> CE
+    OBS --> EC & TC & CC --> CE
+    OBS --> HDB --> BAY --> GR --> CE
+    CE -.-> PINN & TRAJ & LLM

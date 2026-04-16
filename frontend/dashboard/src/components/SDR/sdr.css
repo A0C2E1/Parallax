@@ -1,0 +1,278 @@
+/* =========================================================================
+ * SDR visualization panel styles
+ * ======================================================================= */
+
+/* --- Spectrum Display --------------------------------------------------- */
+
+.spectrum-display {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.spectrum-display__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.spectrum-display__title {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.spectrum-display__tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.spectrum-tab {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.spectrum-tab:hover {
+  color: var(--text-secondary);
+  border-color: var(--text-muted);
+}
+
+.spectrum-tab--active {
+  background: rgba(6, 182, 212, 0.12);
+  color: var(--accent-cyan);
+  border-color: var(--accent-cyan);
+}
+
+.spectrum-display__canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  background: var(--bg-primary);
+}
+
+.spectrum-display__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.spectrum-display__info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 10px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.spectrum-display__info-val {
+  color: var(--accent-cyan);
+}
+
+.spectrum-display__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* --- Bearing Overlay (map layer — no visible DOM) ----------------------- */
+
+/* --- SDR Status Panel --------------------------------------------------- */
+
+.sdr-panel {
+  border-top: 1px solid var(--border);
+  padding: 6px 12px;
+  flex-shrink: 0;
+}
+
+.sdr-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background: none;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.sdr-panel__header:hover { color: var(--text-primary); }
+
+.sdr-panel__count {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 9px;
+}
+
+.sdr-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* Device cards */
+.sdr-device {
+  padding: 8px 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.sdr-device__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.sdr-device__name {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sdr-device__status {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.sdr-device__status--idle    { background: #22c55e; animation: pulse-glow 2s infinite; }
+.sdr-device__status--active  { background: var(--accent-cyan); animation: pulse-glow 1s infinite; }
+.sdr-device__status--offline { background: #64748b; }
+
+.sdr-device__task {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.sdr-device__freq {
+  color: var(--accent-cyan);
+}
+
+/* Queue */
+.sdr-queue__header {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.sdr-queue__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-secondary);
+}
+
+.sdr-queue__priority {
+  width: 20px;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.sdr-queue__freq {
+  color: var(--accent-cyan);
+  min-width: 70px;
+}
+
+.sdr-queue__mode {
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+/* Pill badges (reused pattern) */
+.sdr-pill {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 3px;
+  letter-spacing: 0.04em;
+}
+
+.sdr-pill--routine   { background: rgba(59, 130, 246, 0.15); color: var(--accent-blue); }
+.sdr-pill--anomaly   { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+.sdr-pill--satellite  { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+.sdr-pill--manual    { background: rgba(100, 116, 139, 0.15); color: #64748b; }
+
+/* Recordings list */
+.sdr-recordings__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+
+.sdr-recordings__row:last-child { border-bottom: none; }
+
+.sdr-recordings__freq { color: var(--accent-cyan); min-width: 60px; }
+.sdr-recordings__size { color: var(--text-muted); min-width: 50px; text-align: right; }
+.sdr-recordings__signals { color: #f59e0b; }
+.sdr-recordings__time { color: var(--text-muted); margin-left: auto; }
+
+/* Scan plan bars */
+.sdr-scanplan {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 24px;
+}
+
+.sdr-scanplan__bar {
+  flex: 1;
+  min-width: 4px;
+  background: rgba(6, 182, 212, 0.25);
+  border-radius: 2px 2px 0 0;
+  position: relative;
+  transition: background 0.2s ease;
+}
+
+.sdr-scanplan__bar:hover {
+  background: rgba(6, 182, 212, 0.5);
+}
+
+.sdr-scanplan__bar--active {
+  background: rgba(6, 182, 212, 0.6);
+  box-shadow: 0 0 4px rgba(6, 182, 212, 0.3);
+}

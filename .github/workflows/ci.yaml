@@ -1,0 +1,380 @@
+# =============================================================================
+# CI — Lint, Test, Security Scan
+#
+# Runs on every push to main/develop and every pull request to main.
+# Jobs run in parallel where possible; test jobs depend on their lint job.
+# =============================================================================
+
+name: CI — Lint & Test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "20"
+
+jobs:
+  # ============================================================
+  # Python linting and type checking
+  # ============================================================
+  lint-python:
+    name: Python Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Ruff lint
+        run: ruff check services/ scripts/ tests/ --output-format=github
+
+      - name: Ruff format check
+        run: ruff format --check services/ scripts/ tests/
+
+      - name: Mypy type check (non-blocking)
+        continue-on-error: true
+        run: mypy services/ --ignore-missing-imports --no-error-summary || true
+
+  # ============================================================
+  # Frontend linting and build
+  # ============================================================
+  lint-frontend:
+    name: Frontend Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/dashboard/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend/dashboard
+        run: npm ci
+
+      - name: ESLint
+        working-directory: frontend/dashboard
+        run: npm run lint
+
+      - name: Build check
+        working-directory: frontend/dashboard
+        run: npm run build
+
+  # ============================================================
+  # Rust linting and format
+  # ============================================================
+  lint-rust:
+    name: Rust Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            services/ingestion/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('services/ingestion/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-
+
+      - name: Cargo check
+        working-directory: services/ingestion
+        run: cargo check
+
+      - name: Clippy
+        working-directory: services/ingestion
+        run: cargo clippy -- -D warnings
+
+      - name: Format check
+        working-directory: services/ingestion
+        run: cargo fmt -- --check
+
+  # ============================================================
+  # Python unit tests (no DB/Redis needed)
+  # ============================================================
+  test-unit:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    needs: lint-python
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,correlation]"
+
+      - name: Run unit tests
+        run: |
+          pytest tests/unit/ \
+            -v --timeout=60 \
+            --junitxml=test-results/unit.xml \
+            --cov=services --cov-report=xml:coverage.xml \
+            -x
+        env:
+          DATABASE_URL: "sqlite+aiosqlite:///test.db"
+          REDIS_URL: "redis://localhost:6379/0"
+          AUTH_REQUIRED: "false"
+          AUDIT_LOGGING_ENABLED: "false"
+          IPFS_ARCHIVAL_ENABLED: "false"
+          RATE_LIMITING_ENABLED: "false"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: test-results/
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-unit
+          path: coverage.xml
+
+  # ============================================================
+  # Security tests (no DB/Redis needed)
+  # ============================================================
+  test-security:
+    name: Security Tests
+    runs-on: ubuntu-latest
+    needs: lint-python
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" python-multipart
+
+      - name: Run security tests
+        run: |
+          pytest tests/security/ \
+            -v --timeout=30 \
+            --junitxml=test-results/security.xml \
+            -x
+        env:
+          AUTH_REQUIRED: "false"
+          AUDIT_LOGGING_ENABLED: "false"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-test-results
+          path: test-results/
+
+  # ============================================================
+  # Integration tests (with PostgreSQL + Redis services)
+  # ============================================================
+  test-integration:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: lint-python
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_USER: orbital
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: orbital_sigint_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orbital -d orbital_sigint_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://orbital:test@localhost:5432/orbital_sigint_test
+      REDIS_URL: redis://localhost:6379/0
+      AUTH_REQUIRED: "false"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,sources,orbital,correlation]" python-multipart
+
+      - name: Initialize database extensions
+        run: |
+          PGPASSWORD=test psql -h localhost -U orbital -d orbital_sigint_test -c "
+            CREATE EXTENSION IF NOT EXISTS postgis;
+            CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\";
+            CREATE EXTENSION IF NOT EXISTS pg_trgm;
+          "
+
+      - name: Run Alembic migrations
+        run: alembic upgrade head
+        env:
+          DATABASE_URL: postgresql+asyncpg://orbital:test@localhost:5432/orbital_sigint_test
+
+      - name: Run integration tests
+        run: |
+          pytest tests/integration/ \
+            -v --timeout=120 \
+            --junitxml=test-results/integration.xml \
+            -x
+        env:
+          AUDIT_LOGGING_ENABLED: "false"
+          IPFS_ARCHIVAL_ENABLED: "false"
+          RATE_LIMITING_ENABLED: "false"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-results
+          path: test-results/
+
+  # ============================================================
+  # Rust tests
+  # ============================================================
+  test-rust:
+    name: Rust Tests
+    runs-on: ubuntu-latest
+    needs: lint-rust
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            services/ingestion/target
+          key: cargo-test-${{ runner.os }}-${{ hashFiles('services/ingestion/Cargo.lock') }}
+          restore-keys: cargo-test-${{ runner.os }}-
+
+      - name: Test
+        working-directory: services/ingestion
+        run: cargo test
+
+  # ============================================================
+  # Security scan
+  # ============================================================
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]" pip-audit
+
+      - name: pip-audit (Python dependency vulnerabilities)
+        continue-on-error: true
+        run: pip-audit --format=json --output=pip-audit.json || true
+
+      - name: Upload pip-audit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pip-audit
+          path: pip-audit.json
+
+      - name: Check for hardcoded secrets
+        run: |
+          echo "Scanning for hardcoded secrets..."
+          FOUND=0
+
+          # API keys, passwords, secrets with literal values
+          for pattern in \
+            'api_key\s*=\s*["\x27][a-zA-Z0-9_-]\{20,\}' \
+            'password\s*=\s*["\x27][a-zA-Z0-9_-]\{8,\}' \
+            'secret\s*=\s*["\x27][a-zA-Z0-9_-]\{16,\}' \
+            'AKIA[A-Z0-9]\{16\}'; do
+            if grep -rn "$pattern" services/ scripts/ --include='*.py' 2>/dev/null \
+              | grep -v 'environ\|config\|example\|test\|mock\|placeholder\|CHANGE_ME\|get('; then
+              echo "::warning::Potential secret found matching: $pattern"
+              FOUND=1
+            fi
+          done
+
+          if [ "$FOUND" -eq 1 ]; then
+            echo "::error::Potential hardcoded secrets detected — review warnings above"
+            exit 1
+          fi
+          echo "No hardcoded secrets found"
+
+      - name: Check no private keys in repo
+        run: |
+          if find . -name '*.key' -not -path './.git/*' -not -path '*/node_modules/*' | grep -q .; then
+            echo "::error::Private key files found in repository"
+            find . -name '*.key' -not -path './.git/*' -not -path '*/node_modules/*'
+            exit 1
+          fi
+          echo "No private key files found"
+
+      - name: Run security audit script
+        run: bash scripts/setup/security-audit.sh

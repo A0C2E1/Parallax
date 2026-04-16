@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inference-service
+  namespace: orbital-sigint
+  labels:
+    app.kubernetes.io/name: inference
+    app.kubernetes.io/component: ml
+    app.kubernetes.io/part-of: orbital-sigint
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: inference
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: inference
+        app.kubernetes.io/component: ml
+        app.kubernetes.io/part-of: orbital-sigint
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: nexus-ai
+      containers:
+        - name: inference
+          image: orbital-sigint/inference:latest
+          ports:
+            - containerPort: 8501
+              protocol: TCP
+          env:
+            - name: MODELS_DIR
+              value: /models
+            - name: MODEL_VERSION
+              value: v0.1
+            - name: INFERENCE_HOST
+              value: "0.0.0.0"
+            - name: INFERENCE_PORT
+              value: "8501"
+            - name: LOG_LEVEL
+              value: INFO
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              cpu: "2000m"
+              memory: 2Gi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8501
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8501
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: nfs-models-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inference
+  namespace: orbital-sigint
+  labels:
+    app.kubernetes.io/name: inference
+    app.kubernetes.io/component: ml
+    app.kubernetes.io/part-of: orbital-sigint
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8501
+      targetPort: 8501
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: inference

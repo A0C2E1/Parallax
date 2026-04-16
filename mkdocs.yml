@@ -1,0 +1,66 @@
+site_name: Orbital SIGINT Systems
+site_description: Distributed Multi-Source Anomaly Detection & Event Correlation Platform
+site_url: https://placeholder.github.io/orbital-sigint/
+repo_url: https://github.com/placeholder/orbital-sigint
+repo_name: orbital-sigint
+
+theme:
+  name: material
+  palette:
+    scheme: slate
+    primary: cyan
+    accent: cyan
+  font:
+    text: Inter
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+
+nav:
+  - Home: index.md
+  - Architecture:
+    - System Overview: architecture/system-overview.md
+    - Network Topology: architecture/network-diagram.md
+    - Deployment Guide: architecture/deployment-guide.md
+    - Operations Runbook: architecture/operations-runbook.md
+  - Data Model:
+    - Data Dictionary: data-schemas/data-dictionary.md
+    - Source Types: data-schemas/source-types.md
+  - API Reference:
+    - Overview: api/api-reference.md
+  - Analytics:
+    - Rules Engine: analytics/rules-engine.md
+    - Anomaly Detection: analytics/anomaly-detection.md
+    - CSI Intelligence: analytics/csi-intelligence.md
+    - Correlation Engine: analytics/correlation-engine.md
+  - Evaluation:
+    - Framework: evaluation/framework.md
+    - Case Studies: evaluation/case-studies.md
+  - Development:
+    - Contributing: contributing.md
+    - Changelog: changelog.md
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - pymdownx.details
+  - tables
+  - toc:
+      permalink: true
+  - attr_list
+
+plugins:
+  - search

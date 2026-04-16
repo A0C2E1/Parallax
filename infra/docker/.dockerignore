@@ -1,0 +1,38 @@
+.git
+.github
+__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+node_modules
+target
+.mypy_cache
+.ruff_cache
+.pytest_cache
+
+# Data and model artifacts
+data/raw/*
+data/processed/*
+models/**/*.onnx
+*.hef
+*.iqdata
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea
+.vscode
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docs and non-runtime files
+docs
+*.md
+LICENSE

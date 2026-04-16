@@ -1,0 +1,123 @@
+/* =========================================================================
+ * Collapsed sidebar — icon-only vertical strip (medium breakpoint)
+ * ======================================================================= */
+
+.collapsed-sidebar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--sidebar-collapsed);
+  height: 100%;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  padding: 8px 0;
+  gap: 2px;
+}
+
+.collapsed-sidebar__layers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.collapsed-sidebar__spacer {
+  flex: 1;
+}
+
+.collapsed-sidebar__item {
+  position: relative;
+}
+
+.collapsed-sidebar__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 36px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.12s;
+}
+
+.collapsed-sidebar__btn:hover {
+  background: var(--bg-tertiary);
+}
+
+.collapsed-sidebar__btn--active {
+  background: rgba(30, 45, 61, 0.4);
+}
+
+/* Active indicator dot */
+.collapsed-sidebar__dot {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+/* Alert count badge */
+.collapsed-sidebar__badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--alert-flash);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+/* Flyout panel on hover */
+.collapsed-sidebar__flyout {
+  position: absolute;
+  left: calc(var(--sidebar-collapsed) - 4px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  white-space: nowrap;
+  z-index: 100;
+  animation: flyout-appear 0.15s ease;
+}
+
+.collapsed-sidebar__flyout--wide {
+  min-width: 120px;
+}
+
+@keyframes flyout-appear {
+  from { opacity: 0; transform: translateY(-50%) translateX(-4px); }
+  to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+
+.collapsed-sidebar__flyout-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.collapsed-sidebar__flyout-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
