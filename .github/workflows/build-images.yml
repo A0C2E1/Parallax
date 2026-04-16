@@ -1,0 +1,172 @@
+# =============================================================================
+# Build Docker Images — multi-arch production images for all services
+#
+# Triggers:
+#   - Push of a version tag (v1.0.0, v0.2.3, etc.)
+#   - Manual dispatch with optional tag override
+#
+# Builds linux/amd64 (ThinkStation) and linux/arm64 (Pi 5) images for:
+#   api, sources, inference, frontend, ingestion
+#
+# Images are pushed to GitHub Container Registry (ghcr.io).
+# Uses Docker Buildx with GitHub Actions cache for fast incremental builds.
+# =============================================================================
+
+name: Build Docker Images
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag override (default: dev)"
+        required: false
+        default: "dev"
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: ${{ github.repository_owner }}/orbital-sigint
+
+jobs:
+  # ============================================================
+  # Build and push each service image (parallel via matrix)
+  # ============================================================
+  build-and-push:
+    name: Build ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: api
+            dockerfile: infra/docker/Dockerfile.api.prod
+            context: .
+            platforms: linux/amd64,linux/arm64
+
+          - service: sources
+            dockerfile: infra/docker/Dockerfile.sources.prod
+            context: .
+            platforms: linux/amd64,linux/arm64
+
+          - service: inference
+            dockerfile: infra/docker/Dockerfile.inference.prod
+            context: .
+            platforms: linux/amd64,linux/arm64
+
+          - service: frontend
+            dockerfile: infra/docker/Dockerfile.frontend.prod
+            context: .
+            platforms: linux/amd64,linux/arm64
+
+          - service: ingestion
+            dockerfile: infra/docker/Dockerfile.ingestion.prod
+            context: .
+            platforms: linux/amd64,linux/arm64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU (for ARM64 cross-compilation)
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Determine image tag
+        id: tag
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            # Release tag: v1.2.3 → 1.2.3
+            TAG="${{ github.ref_name }}"
+          elif [[ -n "${{ github.event.inputs.tag }}" && "${{ github.event.inputs.tag }}" != "dev" ]]; then
+            # Manual override
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            # Default: short SHA
+            TAG="sha-$(echo ${{ github.sha }} | cut -c1-7)"
+          fi
+          echo "tag=${TAG}" >> $GITHUB_OUTPUT
+          echo "Image tag: ${TAG}"
+
+      - name: Docker metadata (labels + annotations)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.service }}
+          tags: |
+            type=raw,value=${{ steps.tag.outputs.tag }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=sha,prefix=sha-,format=short
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: ${{ matrix.platforms }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+          build-args: |
+            BUILD_DATE=${{ github.event.head_commit.timestamp || '' }}
+            VCS_REF=${{ github.sha }}
+            VERSION=${{ steps.tag.outputs.tag }}
+
+      - name: Image digest
+        run: |
+          echo "### ${{ matrix.service }}" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${{ matrix.service }}:${{ steps.tag.outputs.tag }}" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+  # ============================================================
+  # Summary (runs after all builds complete)
+  # ============================================================
+  build-summary:
+    name: Build Summary
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: always()
+
+    steps:
+      - name: Check build results
+        run: |
+          if [[ "${{ needs.build-and-push.result }}" == "failure" ]]; then
+            echo "::error::One or more image builds failed"
+            exit 1
+          fi
+
+      - name: Generate summary
+        run: |
+          echo "## Docker Image Build Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Service | Image |" >> $GITHUB_STEP_SUMMARY
+          echo "|---------|-------|" >> $GITHUB_STEP_SUMMARY
+          for svc in api sources inference frontend ingestion; do
+            echo "| ${svc} | \`${{ env.REGISTRY }}/${{ env.IMAGE_PREFIX }}/${svc}\` |" >> $GITHUB_STEP_SUMMARY
+          done
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Trigger:** ${{ github.event_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Ref:** ${{ github.ref }}" >> $GITHUB_STEP_SUMMARY
+          echo "**SHA:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+
+          echo ""
+          echo "All 5 service images built and pushed successfully"
