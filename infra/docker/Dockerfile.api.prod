@@ -4,7 +4,7 @@
 # =============================================================================
 
 # ---- Build stage: install Python dependencies into /install prefix ----
-FROM python:3.11-slim-bookworm AS builder
+FROM python:3.14-slim-bookworm AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential libpq-dev libgeos-dev && \
@@ -15,7 +15,7 @@ COPY pyproject.toml .
 RUN pip install --no-cache-dir --prefix=/install ".[sources]"
 
 # ---- Runtime stage: minimal image with only runtime libs ----
-FROM python:3.11-slim-bookworm
+FROM python:3.14-slim-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 libgeos-c1v5 && \
