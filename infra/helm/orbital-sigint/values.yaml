@@ -2,11 +2,18 @@
 # Orbital SIGINT Systems — Helm Values
 # Master configuration for K3s deployment across the Pi 5 cluster
 # =============================================================================
+#
+# PORT ALLOCATION NOTE:
+# Cluster already hosts other workloads (Geth, IPFS, Ollama, K3s services,
+# WireGuard, NFS, Discord agents). Ports chosen to avoid conflicts.
+# See docs/deployment/port-allocation.md for full rationale.
+#
 
 # ---------------------------------------------------------------------------
 # Global
 # ---------------------------------------------------------------------------
-namespace: orbital-sigint
+namespace: orbital-sigint      # Must not conflict with existing namespaces
+
 imageRegistry: "ghcr.io/orbital-sigint"
 imageTag: "latest"
 imagePullPolicy: IfNotPresent
@@ -17,7 +24,7 @@ nodes:
   ai: "nexus-ai"              # 10.0.20.4 — inference, ML workloads
   ai2: "nexus-ai2"            # 10.0.20.6 — overflow inference
   storage: "nexus-storage"    # 10.0.20.11 — NFS, raw IQ archive
-  admin: "nexus-admin"        # 10.0.20.5 — API, sources, frontend
+  admin: "nexus-admin"        # 10.0.10.5 — API, sources, frontend
 
 # ---------------------------------------------------------------------------
 # PostgreSQL (PostGIS)
@@ -25,12 +32,13 @@ nodes:
 postgres:
   enabled: true
   image: postgis/postgis:16-3.4-alpine
+  serviceType: ClusterIP        # Namespace-isolated, no host port conflict
   nodeSelector: nexus-master
   storage: 50Gi
   hostPath: /var/lib/orbital-sigint/postgres
   resources:
-    requests: { cpu: "500m", memory: "512Mi" }
-    limits: { cpu: "2000m", memory: "2Gi" }
+    requests: { cpu: "250m", memory: "512Mi" }
+    limits: { cpu: "1500m", memory: "1.5Gi" }
   credentials:
     database: orbital_sigint
     username: orbital
@@ -42,6 +50,7 @@ postgres:
 redis:
   enabled: true
   image: redis:7-alpine
+  serviceType: ClusterIP        # Namespace-isolated, no host port conflict
   nodeSelector: nexus-master
   storage: 5Gi
   hostPath: /var/lib/orbital-sigint/redis
@@ -57,10 +66,11 @@ api:
   replicas: 1
   nodeSelector: nexus-admin
   port: 8768
+  nodePort: 30188               # External access; avoids existing host 8768
   workers: 2
   resources:
-    requests: { cpu: "250m", memory: "256Mi" }
-    limits: { cpu: "1500m", memory: "1Gi" }
+    requests: { cpu: "200m", memory: "256Mi" }
+    limits: { cpu: "1000m", memory: "768Mi" }
   env:
     LOG_LEVEL: "INFO"
     ML_SCORING_ENABLED: "true"
@@ -92,6 +102,7 @@ sources:
 # ---------------------------------------------------------------------------
 inference:
   replicas: 1
+  serviceType: ClusterIP        # Internal only, namespace-isolated
   nodeSelector: nexus-ai
   port: 8501
   resources:
@@ -124,10 +135,19 @@ frontend:
   replicas: 1
   nodeSelector: nexus-admin
   port: 80
-  nodePort: 30080              # Accessible from VLAN 30
+  nodePort: 30180              # Accessible from VLAN 30; moved from 30080
   resources:
     requests: { cpu: "50m", memory: "64Mi" }
     limits: { cpu: "250m", memory: "128Mi" }
+
+# ---------------------------------------------------------------------------
+# Ingress (optional — no ingress controller deployed on cluster currently)
+# ---------------------------------------------------------------------------
+ingress:
+  enabled: false                # Set true if you deploy an ingress controller
+  className: ""                 # e.g. "traefik" or "nginx"
+  host: orbital-sigint.local
+  tls: false
 
 # ---------------------------------------------------------------------------
 # NFS Volumes (nexus-storage node)
