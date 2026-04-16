@@ -42,7 +42,7 @@ postgres:
   credentials:
     database: orbital_sigint
     username: orbital
-    password: orbital_sigint_2026  # CHANGE IN PRODUCTION — use secrets
+    password: ""  # Set in values-secrets.yaml — NEVER commit real passwords
 
 # ---------------------------------------------------------------------------
 # Redis
@@ -165,7 +165,7 @@ nfs:
 # Secrets (reference — actual values should be in a sealed-secret or vault)
 # ---------------------------------------------------------------------------
 secrets:
-  postgresPassword: "orbital_sigint_2026"
+  postgresPassword: ""  # Set in values-secrets.yaml — see values-secrets.yaml.example
   acledApiKey: ""
   acledEmail: ""
   firmsMapKey: ""

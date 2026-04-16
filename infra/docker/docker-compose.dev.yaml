@@ -9,7 +9,7 @@ services:
     environment:
       POSTGRES_DB: orbital_sigint
       POSTGRES_USER: orbital
-      POSTGRES_PASSWORD: orbital_sigint_2026
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}  # Set in .env
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -42,7 +42,7 @@ services:
         condition: service_healthy
     restart: "no"
     environment:
-      PGPASSWORD: orbital_sigint_2026
+      PGPASSWORD: ${POSTGRES_PASSWORD:-changeme}  # Set in .env
     command: >
       psql -h postgres -U orbital -d orbital_sigint -c "
         CREATE EXTENSION IF NOT EXISTS postgis;

@@ -11,20 +11,27 @@ build/
 venv/
 .mypy_cache/
 .ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Rust
 target/
+Cargo.lock
 
 # Node
 node_modules/
 frontend/dashboard/dist/
+*.log
 
 # MkDocs build output
 site/
 
 # Environment & secrets
 .env
-values-secrets.yaml
+.env.local
+.env.*.local
+infra/helm/orbital-sigint/values-secrets.yaml
 
 # Data files (keep .gitkeep)
 data/raw/*
@@ -33,14 +40,15 @@ data/processed/*
 !data/processed/.gitkeep
 
 # Model artifacts
-models/anomaly/*.onnx
-models/classification/*.onnx
-models/csi/*.onnx
-*.hef
+models/**/*.pt
+models/**/*.onnx
+models/**/*.hef
+models/**/*.pkl
 *.iqdata
 
 # Databases
 *.db
+*.sqlite
 *.sqlite3
 
 # IDE
@@ -52,6 +60,7 @@ models/csi/*.onnx
 
 # WireGuard secrets (private keys and generated configs contain keys)
 infra/wireguard/keys/*.key
+infra/wireguard/keys/*.pub
 infra/wireguard/configs/
 
 # TLS certificates (private keys and CSRs)
@@ -59,6 +68,19 @@ infra/security/certs/*.key
 infra/security/certs/*.csr
 infra/security/certs/*.srl
 
+# SSH keys anywhere
+id_rsa
+id_rsa.pub
+*.pem
+
 # OS
 .DS_Store
 Thumbs.db
+
+# Deployment artifacts
+docs/deployment/cluster-audit.md
+/tmp/
+
+# Generated docs
+docs/architecture/images/*.png
+docs/architecture/images/*.svg
