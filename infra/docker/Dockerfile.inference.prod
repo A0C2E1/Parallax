@@ -7,7 +7,7 @@
 # =============================================================================
 
 # ---- Build stage ----
-FROM python:3.11-slim-bookworm AS builder
+FROM python:3.14-slim-bookworm AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential && \
@@ -21,7 +21,7 @@ RUN pip install --no-cache-dir --prefix=/install \
     pydantic python-dotenv httpx
 
 # ---- Runtime stage ----
-FROM python:3.11-slim-bookworm
+FROM python:3.14-slim-bookworm
 
 # libgomp1 required by scikit-learn and onnxruntime for OpenMP
 RUN apt-get update && apt-get install -y --no-install-recommends \

@@ -3,7 +3,7 @@
 # Uses CPU-only onnxruntime and PyTorch. For Hailo HEF inference the
 # hailo-rt package must be installed on the host OS, not in Docker.
 
-FROM python:3.11-slim-bookworm
+FROM python:3.14-slim-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq5 libgomp1 && \
